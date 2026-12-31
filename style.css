@@ -146,7 +146,7 @@ body.still *{animation:none!important;transition:none!important;opacity:1!import
 .devc.on{color:#F7F4EE}
 .devc .nm{white-space:nowrap}
 .mapcard{background:#111B33;border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:12px;margin:4px 0 14px}
-.mapbox{position:relative;background:#0b1326;border-radius:10px;margin-bottom:10px;min-height:170px}
+.mapbox{position:relative;background:#0b1326;border-radius:10px;margin-bottom:10px;min-height:210px}
 .mgrid{position:absolute;inset:0;background-image:linear-gradient(rgba(216,180,106,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(216,180,106,.09) 1px,transparent 1px);background-size:44px 44px}
 .pin{position:absolute;transform:translate(-50%,-50%);z-index:2;;background:none;border:0;padding:8px;margin:0}
 .pin .dot{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#D8B46A;color:#0b1326;font-size:9.5px;font-weight:700;font-family:inherit;box-shadow:0 0 0 5px rgba(216,180,106,.22),0 2px 6px rgba(0,0,0,.5)}

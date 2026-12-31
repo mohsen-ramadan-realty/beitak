@@ -274,7 +274,18 @@ function mapHTML(){
       pos[i].x=cx+Math.cos(ang)*r; pos[i].y=cy+Math.sin(ang)*r;});
   });
   pos.forEach(o=>{o.x=Math.min(Math.max(o.x,22),W-22); o.y=Math.min(Math.max(o.y,22),H-22);});
-  const out=pos.map(o=>({p:o.p,x:o.x/W*100,y:o.y/H*100}));
+  const placed2=[];
+  pos.forEach(o=>{
+    let x=o.x,y=o.y,t=0;
+    while(placed2.some(q=>Math.hypot(q.x-x,q.y-y)<34)&&t<90){
+      const ang=t*2.399, r=12+Math.floor(t/7)*12;
+      x=Math.min(Math.max(o.x+Math.cos(ang)*r,22),W-22);
+      y=Math.min(Math.max(o.y+Math.sin(ang)*r,22),H-22);
+      t++;
+    }
+    placed2.push({x,y});
+  });
+  const out=pos.map((o,i)=>({p:o.p,x:placed2[i].x/W*100,y:placed2[i].y/H*100}));
   return `<div class="mapcard">
     <div class="mapbox" style="aspect-ratio:${ar.toFixed(2)}/1">
       <span class="mgrid"></span>
