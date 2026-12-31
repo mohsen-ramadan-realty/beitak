@@ -156,3 +156,8 @@ body.still *{animation:none!important;transition:none!important;opacity:1!import
 .mchip b{color:#D8B46A;font-weight:700;margin-inline-end:3px}
 .mapnote{font-size:10.5px;color:#8f9cb3;margin-top:9px;text-align:center}
 .mapbtn.on{border-color:#D8B46A}
+
+.about{background:#111B33;border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:12px 14px;color:#cfd7e6;font-size:12.5px;line-height:1.95;margin:12px 0 4px}
+.about p{margin:0 0 8px}
+.about p:last-child{margin:0}
+.ph-tile.solo{margin:14px 0}

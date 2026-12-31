@@ -245,8 +245,10 @@ function featBlock(p){
 function placeBlock(p){
   const map=p.mapEmbed, plan=p.masterPlan;
   if(!map&&!plan) return "";
-  return `<div class="duo">${map?`<div class="ph-tile"><div class="pt-t">الخريطة</div><img src="${map}" alt="خريطة ${p.name}"></div>`:""}
-    ${plan?`<div class="ph-tile"><div class="pt-t">المخطط العام</div><img src="${plan}" alt="مخطط ${p.name}"></div>`:""}</div>`;
+  const tile=(t,src,alt)=>`<div class="ph-tile"><div class="pt-t">${t}</div><img src="${src}" alt="${alt}"></div>`;
+  if(plan&&!map) return `<div class="sec"><h3>المخطط العام من المطور</h3>${tile("مخطط "+p.name+" كما نشره "+p.developer,plan,"المخطط العام لـ "+p.name)}</div>`;
+  if(map&&!plan) return `<div class="sec"><h3>الموقع</h3>${tile("الخريطة",map,"خريطة "+p.name)}</div>`;
+  return `<div class="duo">${tile("الخريطة",map,"خريطة "+p.name)}${tile("المخطط العام من المطور",plan,"المخطط العام لـ "+p.name)}</div>`;
 }
 function devCircle(d){
   const withLogo=DATA.projects.find(p=>p.developer===d&&p.logo);
@@ -316,6 +318,7 @@ function projectView(p){
       ${p.nameAr?`<div class="p-ar">${p.nameAr}</div>`:""}
       <div class="p-dev">${p.logo?`<img class="dl" src="${p.logo}" alt="${p.developer}">`:""}${p.developer}</div>
       ${galleryHTML(p)}
+      ${p.about?`<div class="sec"><h3>عن المشروع</h3><div class="about">${p.about.split("\n").map(t=>`<p>${t}</p>`).join("")}</div></div>`:""}
       <div class="sec"><h3>نبذة عن المشروع</h3>
         <div class="note">
           <div>المطور: ${p.developer}</div>
