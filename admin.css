@@ -1,5 +1,6 @@
 :root{--bg:#080F20;--card:#111B33;--gold:#D8B46A;--txt:#F7F4EE;--mut:#8f9cb3;--line:rgba(255,255,255,.08)}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--txt);font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;font-size:15px}
 button,input,select,textarea{font-family:inherit;font-size:15px}
 .btn{border-radius:12px;padding:11px 16px;border:1px solid var(--line);background:#16213a;color:var(--txt);cursor:pointer}
