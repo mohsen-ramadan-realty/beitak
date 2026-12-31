@@ -7,7 +7,7 @@
     {
      "name": "AV Rivers",
      "delivery": "من سنة إلى 4 سنوات",
-     "payment": "",
+     "payment": "10% · 9 سنوات",
      "units": [
       {
        "type": "Apartment",
@@ -101,7 +101,9 @@
        "developer": "تطوير مصر"
       }
      ],
-     "deliverySrc": "تطوير مصر، 31 ديسمبر 2026"
+     "deliverySrc": "تطوير مصر، 31 ديسمبر 2026",
+     "paymentAr": "المقدم 10% · أول قسط بعد سنة · تقسيط حتى 9 سنوات",
+     "paymentSrc": "من محسن، 31 ديسمبر 2026"
     }
    ],
    "from": 7840000,

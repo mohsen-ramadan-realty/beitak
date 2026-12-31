@@ -303,7 +303,7 @@ function projectView(p){
   const rows=p.phases.map((ph,i)=>`
     <div class="phase">
       <div class="ph-name">${ph.name}</div>
-      <div class="ph-meta">${ph.delivery?"التسليم: "+arYears(ph.delivery):""}${ph.deliverySrc?`<span class="src"> · ${ph.deliverySrc}</span>`:""}${payText(ph.payment)}</div>
+      <div class="ph-meta">${ph.delivery?"التسليم: "+arYears(ph.delivery):""}${ph.deliverySrc?`<span class="src"> · ${ph.deliverySrc}</span>`:""}${ph.paymentAr?" · "+ph.paymentAr:payText(ph.payment)}${ph.paymentSrc?`<span class="src"> · ${ph.paymentSrc}</span>`:""}</div>
       ${ph.units.map(u=>`<div class="u">
         <div><div class="u-t">${typeLabel(u.type)}${u.beds?" · "+u.beds+" غرف":""}</div>
         <div class="u-s">${u.area?`<span class="a">المساحة: ${areaText(u.area)} م²</span>`:""}<span class="src">${srcLine(u)}</span></div></div>
