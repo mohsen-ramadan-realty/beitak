@@ -100,7 +100,7 @@ function norm(s){
 }
 function matches(p,query){
   const n=norm(query); if(!n) return true;
-  const hay=[p.name,p.developer,...p.phases.map(ph=>ph.name),...p.phases.flatMap(ph=>ph.units.map(u=>u.type))].join(" ");
+  const hay=[p.name,p.nameAr||'',p.developer,...p.phases.map(ph=>ph.name),...p.phases.flatMap(ph=>ph.units.map(u=>u.type))].join(" ");
   const h=norm(hay);
   return n.split(" ").filter(Boolean).every(w=>h.includes(w));
 }
@@ -312,6 +312,7 @@ function projectView(p){
   return `<button class="back" data-back="1">‹ رجوع</button>
     <div class="card" style="--i:0">
       <div class="p-name">${p.name}</div>
+      ${p.nameAr?`<div class="p-ar">${p.nameAr}</div>`:""}
       <div class="p-dev">${p.logo?`<img class="dl" src="${p.logo}" alt="${p.developer}">`:""}${p.developer}</div>
       ${galleryHTML(p)}
       <div class="sec"><h3>نبذة عن المشروع</h3>
