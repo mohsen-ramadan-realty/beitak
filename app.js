@@ -271,47 +271,53 @@ function devCircle(d){
   const mono=d.split(" ").map(w=>w[0]).join("").slice(0,2);
   return `<button class="devc${F.dev===d?" on":""}" data-fdev="${d}" aria-pressed="${F.dev===d}"><span class="c">${withLogo?`<img src="${withLogo.logo}" alt="${d}">`:mono}</span><span class="nm">${d}</span></button>`;
 }
+const AREAMAPS={
+  cairo:{label:"القاهرة الكبرى",img:"img/areamap-cairo.jpg",w:800,h:411,west:30.9,east:31.8,north:30.3,south:29.9},
+  coast:{label:"الساحل الشمالي",img:"img/areamap-coast.jpg",w:800,h:311,west:27.8,east:28.55,north:31.2,south:30.95}
+};
+function mercY(lat){const r=lat*Math.PI/180;return Math.log(Math.tan(Math.PI/4+r/2));}
 function mapHTML(){
   const list=DATA.projects.filter(projPass).filter(p=>p.lat&&p.lng);
   if(!list.length) return `<div class="card" style="--i:0"><div class="empty">مفيش مشروعات على الخريطة في الفلتر ده.</div></div>`;
-  const lat0=list.reduce((s,p)=>s+p.lat,0)/list.length, kx=Math.cos(lat0*Math.PI/180);
-  const xs=list.map(p=>p.lng*kx), ys=list.map(p=>p.lat);
-  const xmin=Math.min(...xs),xmax=Math.max(...xs),ymin=Math.min(...ys),ymax=Math.max(...ys);
-  const dx=Math.max(xmax-xmin,0.02), dy=Math.max(ymax-ymin,0.02);
-  const ar=Math.min(Math.max(dx/dy,1.2),1.75);
-  const W=330, H=W/ar;
-  const base=list.map(p=>({p,bx:((p.lng*kx-xmin)/dx)*W,by:((ymax-p.lat)/dy)*H}));
-  const buckets={};
-  base.forEach((o,i)=>{const k=Math.round(o.bx/82)+","+Math.round(o.by/82);(buckets[k]=buckets[k]||[]).push(i);});
-  const pos=base.map(o=>({p:o.p,x:o.bx,y:o.by}));
-  Object.values(buckets).forEach(idx=>{
-    if(idx.length===1) return;
-    const cx=Math.min(Math.max(idx.reduce((s,i)=>s+base[i].bx,0)/idx.length,40),W-40);
-    const cy=Math.min(Math.max(idx.reduce((s,i)=>s+base[i].by,0)/idx.length,40),H-40);
-    const r=idx.length>6?32:26;
-    idx.forEach((i,j)=>{const ang=-Math.PI/2+(j*2*Math.PI)/idx.length;
-      pos[i].x=cx+Math.cos(ang)*r; pos[i].y=cy+Math.sin(ang)*r;});
-  });
-  pos.forEach(o=>{o.x=Math.min(Math.max(o.x,22),W-22); o.y=Math.min(Math.max(o.y,22),H-22);});
-  const placed2=[];
-  pos.forEach(o=>{
-    let x=o.x,y=o.y,t=0;
-    while(placed2.some(q=>Math.hypot(q.x-x,q.y-y)<34)&&t<90){
-      const ang=t*2.399, r=12+Math.floor(t/7)*12;
-      x=Math.min(Math.max(o.x+Math.cos(ang)*r,22),W-22);
-      y=Math.min(Math.max(o.y+Math.sin(ang)*r,22),H-22);
-      t++;
-    }
-    placed2.push({x,y});
-  });
-  const out=pos.map((o,i)=>({p:o.p,x:placed2[i].x/W*100,y:placed2[i].y/H*100}));
-  return `<div class="mapcard">
-    <div class="mapbox" style="aspect-ratio:${ar.toFixed(2)}/1">
-      <span class="mgrid"></span>
-      ${out.map((o,i)=>`<button class="pin" style="left:${o.x.toFixed(2)}%;top:${o.y.toFixed(2)}%" data-open="${o.p.name}" aria-label="${i+1}. ${o.p.name}"><span class="dot">${i+1}</span></button>`).join("")}
-    </div>
-    <div class="mapchips">${out.map((o,i)=>`<button class="mchip" data-open="${o.p.name}"><b>${i+1}</b> ${o.p.name}</button>`).join("")}</div>
-    <div class="mapnote">المواقع تقريبية بحسب إحداثيات كل مشروع${F.region?" · "+F.region:""}</div>
+  const pins=[]; let n=0;
+  const blocks=["cairo","coast"].map(k=>{
+    const a=AREAMAPS[k];
+    const items=list.filter(p=>(p.lng>30.5)===(k==="cairo"));
+    if(!items.length) return "";
+    const W=a.w,H=a.h;
+    const raw=items.map(p=>{
+      const mx=(p.lng-a.west)/(a.east-a.west);
+      const my=(mercY(a.north)-mercY(p.lat))/(mercY(a.north)-mercY(a.south));
+      return {p,x:mx*W,y:my*H};
+    });
+    const placed=[];
+    raw.forEach(o=>{
+      let x=o.x,y=o.y,t=0;
+      while(placed.some(q=>Math.hypot(q.x-x,q.y-y)<60)&&t<140){
+        const ang=t*2.399,r=12+Math.floor(t/6)*11;
+        x=Math.min(Math.max(o.x+Math.cos(ang)*r,16),W-16);
+        y=Math.min(Math.max(o.y+Math.sin(ang)*r,16),H-16);
+        t++;
+      }
+      placed.push({x,y});
+    });
+    const lines=raw.map((o,i)=>{
+      const m=placed[i];
+      if(Math.hypot(m.x-o.x,m.y-o.y)<2) return "";
+      return `<line x1="${o.x.toFixed(1)}" y1="${o.y.toFixed(1)}" x2="${m.x.toFixed(1)}" y2="${m.y.toFixed(1)}"></line>`;
+    }).join("");
+    const btns=raw.map((o,i)=>{
+      n++; pins.push({p:o.p,n});
+      return `<button class="pin" style="left:${(placed[i].x/W*100).toFixed(2)}%;top:${(placed[i].y/H*100).toFixed(2)}%" data-open="${o.p.name}" aria-label="${n}. ${o.p.name}"><span class="dot">${n}</span></button>`;
+    }).join("");
+    return `<div class="mapblock"><div class="areamap" style="aspect-ratio:${W} / ${H}">
+      <img src="${a.img}" alt="خريطة ${a.label}" loading="lazy">
+      <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${lines}</svg>
+      ${btns}</div><div class="maptag">${a.label}</div></div>`;
+  }).join("");
+  return `<div class="mapcard">${blocks}
+    <div class="mapchips">${pins.map(o=>`<button class="mchip" data-open="${o.p.name}"><b>${o.n}</b> ${o.p.name}</button>`).join("")}</div>
+    <div class="mapnote">الدبوس على إحداثيات كل مشروع على خريطة الشارع المفتوح © مساهمو OpenStreetMap${F.region?" · "+F.region:""}</div>
   </div>`;
 }
 function projectView(p){
