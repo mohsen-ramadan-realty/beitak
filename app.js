@@ -273,7 +273,7 @@ function devCircle(d){
 }
 const AREAMAPS={
   cairo:{label:"القاهرة الكبرى",img:"img/areamap-cairo.jpg",w:800,h:411,west:30.9,east:31.8,north:30.3,south:29.9},
-  coast:{label:"الساحل الشمالي",img:"img/areamap-coast.jpg",w:800,h:311,west:27.8,east:28.55,north:31.2,south:30.95}
+  coast:{label:"الساحل الشمالي",img:"img/areamap-coast.jpg",w:800,h:240,west:27.82,east:28.52,north:31.17,south:30.99}
 };
 function mercY(lat){const r=lat*Math.PI/180;return Math.log(Math.tan(Math.PI/4+r/2));}
 function mapHTML(){
@@ -295,8 +295,8 @@ function mapHTML(){
       let x=o.x,y=o.y,t=0;
       while(placed.some(q=>Math.hypot(q.x-x,q.y-y)<60)&&t<140){
         const ang=t*2.399,r=12+Math.floor(t/6)*11;
-        x=Math.min(Math.max(o.x+Math.cos(ang)*r,16),W-16);
-        y=Math.min(Math.max(o.y+Math.sin(ang)*r,16),H-16);
+        x=Math.min(Math.max(o.x+Math.cos(ang)*r,38),W-38);
+        y=Math.min(Math.max(o.y+Math.sin(ang)*r,26),H-26);
         t++;
       }
       placed.push({x,y});
