@@ -2,29 +2,33 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>بيتك عندي</title>
-<meta name="description" content="بيتك عندي — قريباً">
-<style>
-  html, body { margin: 0; height: 100%; }
-  body { display: flex; align-items: center; justify-content: center; background: #0d2445; color: #f7f4ee; text-align: center; font-family: Tahoma, -apple-system, "Segoe UI", Arial, sans-serif; }
-  .box { padding: 32px 24px; max-width: 420px; }
-  .mark { width: 74px; height: 74px; margin: 0 auto 18px; border-radius: 22px; background: #d3ad63; color: #0d2445; font-size: 34px; font-weight: 700; line-height: 74px; }
-  h1 { font-size: 26px; margin: 0 0 8px; }
-  .soon { color: #d3ad63; font-size: 17px; margin: 0 0 18px; }
-  p { color: #c9d3e2; font-size: 14px; line-height: 1.8; margin: 0 0 22px; }
-  a.wa { display: inline-block; background: #d3ad63; color: #0d2445; text-decoration: none; font-weight: 700; padding: 14px 26px; border-radius: 14px; font-size: 16px; }
-  .num { display: block; margin-top: 12px; color: #c9d3e2; font-size: 13px; direction: ltr; }
-</style>
+<meta name="theme-color" content="#080F20">
+<link rel="stylesheet" href="fonts/ibmplex.css">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="box">
-    <div class="mark">ب</div>
-    <h1>بيتك عندي</h1>
-    <p class="soon">قريباً</p>
-    <p>بنحدّث المحتوى. لو عندك سؤال عن وحدة أو مشروع، كلّم محسن على واتساب.</p>
-    <a class="wa" href="https://wa.me/201112599998">كلّم محسن على واتساب</a>
-    <span class="num">01112599998</span>
+<header class="hdr">
+  <div class="hdr-in">
+    <div class="brand">بيتك عندي</div>
+    <div class="brand-sub">عقارات مختارة · تطوير مصر ومدينة مصر</div>
   </div>
+</header>
+
+<main id="app"></main>
+
+<a class="wa" href="https://wa.me/20111299998" aria-label="اسأل محسن على واتساب">
+  <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 2a8 8 0 1 1-4.1 14.9l-.4-.2-2.6.7.7-2.5-.2-.4A8 8 0 0 1 12 4zm-3 4c-.3 0-.6.1-.8.4-.3.3-.8.8-.8 1.9s.8 2.2 1 2.4c.1.2 1.6 2.5 4 3.4 1.9.8 2.3.6 2.7.6.5 0 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.6-.3l-1.5-.7c-.2-.1-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1-.2-.1-1-.4-1.9-1.2-.7-.6-1.2-1.4-1.3-1.6-.1-.2 0-.3.1-.4l.4-.5c.1-.2.1-.3 0-.5l-.6-1.5c-.2-.4-.4-.4-.6-.4z"/></svg>
+</a>
+
+<nav class="bar">
+  <button data-view="home" class="on"><span>الرئيسية</span></button>
+  <button data-view="projects"><span>المشروعات</span></button>
+  <button data-view="favs"><span>المفضلة</span></button>
+  <button data-view="account"><span>حسابي</span></button>
+</nav>
+
+<script src="app.js"></script>
 </body>
 </html>
