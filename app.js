@@ -242,7 +242,7 @@ function galleryHTML(p){
     ? photos.map((src,i)=>`<div class="gx"><img src="${src}" alt="${p.name}" loading="${i?"lazy":"eager"}"></div>`).join("")
     : `<div class="gx"><div class="scene">${scene(p)}</div></div>`;
   return `<div class="gwrap">${acts}<div class="galx" id="galx">${slides}</div>
-    ${photos.length>1?`<div class="gcount" id="gcount">1 / ${photos.length}</div>`:""}</div>`;
+    ${photos.length>1?`<div class="gcount" id="gcount" style="direction:ltr">1 / ${photos.length}</div>`:""}</div>`;
 }
 function featBlock(p){
   const f=(p.features||[]), s=(p.services||[]);
@@ -256,7 +256,7 @@ function projMap(p){
   const bbox=[(p.lng-dLng).toFixed(6),(p.lat-dLat).toFixed(6),(p.lng+dLng).toFixed(6),(p.lat+dLat).toFixed(6)].join("%2C");
   const src=`https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${p.lat}%2C${p.lng}`;
   return `<div class="sec"><h3>الموقع على الخريطة</h3>
-    <div class="pmap"><iframe src="${src}" loading="lazy" title="خريطة ${p.name}" referrerpolicy="no-referrer"></iframe></div>
+    <div class="pmap"><iframe src="${src}" loading="eager" title="خريطة ${p.name}" referrerpolicy="no-referrer"></iframe></div>
     <div class="mapnote">دبوس ${p.name} على الخريطة · الإحداثيات ${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}</div></div>`;
 }
 function placeBlock(p){
