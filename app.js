@@ -163,7 +163,9 @@ function projectsListHTML(){
 }
 
 function card(p,i){
-  const n=p.phases.length, types=unitTypes(p).slice(0,3), tw=/تطوير/.test(p.developer);
+  const n=p.phases.length, types=unitTypes(p).slice(0,3);
+  const us=p.phases.flatMap(ph=>ph.units).filter(u=>u.priceFrom);
+  const cheap=us.length?us.reduce((x,y)=>x.priceFrom<=y.priceFrom?x:y):null;
   return `<div class="card has-scene" style="--i:${i}" data-open="${p.name}">
     ${scene(p)}
     <div class="c-top">
@@ -180,6 +182,7 @@ function card(p,i){
     <div class="p-meta"><span class="chip">${n===1?"مرحلة واحدة":n+" مرحلة"}</span>${types.map(t=>`<span class="chip t">${typeLabel(t)}</span>`).join("")}</div>
     ${paySummary(p)}
     ${p.from?`<div class="p-from">يبدأ من <b>${fmt(p.from)}</b> جنيه</div>`:""}
+    ${cheap?`<div class="p-src">${srcLine(cheap)}</div>`:""}
     <div class="chk">${CHK}</div>
     <div class="card-cta">
       <a class="mini" href="tel:+${PHONE}" data-stop="1">اتصال</a>

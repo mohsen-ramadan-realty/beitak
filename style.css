@@ -30,6 +30,7 @@ h2{font-size:15px;margin:20px 0 10px}
 .scene svg{display:block;width:100%;height:260px}
 .scene .lbl{position:absolute;top:9px;left:11px;font-size:10px;color:#eef3fb;background:rgba(11,18,36,.62);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:3px 8px;line-height:1.5}
 .p-name{font-size:16px;font-weight:700}
+.p-src{font-size:10.5px;color:#8f9cb3;margin-top:3px;line-height:1.5}
 .p-reg{font-size:11.5px;color:#D8B46A;margin-top:2px;opacity:.95}
 .p-dev{font-size:11.5px;color:#D8B46A;margin-top:3px}
 .p-meta{margin-top:10px}
