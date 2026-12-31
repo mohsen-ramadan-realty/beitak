@@ -2,6 +2,30 @@ const PHONE="201112599998";
 const WA="https://wa.me/"+PHONE;
 const LOCAL="01112599998";
 const CHK="الأسعار والمتاح بيتأكدوا قبل الحجز";
+const SB="https://zjkxrbrzvyolsfyvfzhr.supabase.co";
+const SB_KEY="sb_publishable_gzvpl00k7iu0h9NM5idZog_s9Zgyn3A";
+const SBH={apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"};
+function sbGet(path){return fetch(SB+"/rest/v1/"+path,{headers:SBH}).then(r=>{if(!r.ok)throw new Error("sb "+r.status);return r.json()})}
+function sbLead(row){return fetch(SB+"/rest/v1/leads",{method:"POST",headers:Object.assign({Prefer:"return=minimal"},SBH),body:JSON.stringify(row),keepalive:true})}
+function sbProjects(){
+  const q="/projects?select=id,name,name_ar,price_from,about,features,services,photos,master_plan_url,lat,lng,sort_order,developer:developers(name,logo_url),area:areas(name),payment_plans(*),units(*)&is_published=eq.true&order=sort_order.asc";
+  return sbGet(q).then(rows=>mapSB(rows));
+}
+function mapSB(rows){
+  return {projects:rows.map(r=>{
+    const plans=(r.payment_plans||[]).slice().sort((a,b)=>(a.sort_order||0)-(b.sort_order||0));
+    const units=(r.units||[]).slice().sort((a,b)=>(a.sort_order||0)-(b.sort_order||0));
+    const names=[];plans.forEach(x=>{if(!names.includes(x.phase_name))names.push(x.phase_name)});units.forEach(x=>{if(!names.includes(x.phase_name))names.push(x.phase_name)});
+    const phases=names.map(n=>{
+      const pl=plans.find(x=>x.phase_name===n)||{};
+      return {name:n,delivery:pl.delivery||"",deliverySrc:pl.delivery_source||"",payment:pl.plan_raw||"",paymentAr:pl.plan_text_ar||"",paymentSrc:pl.source||"",
+        units:units.filter(u=>u.phase_name===n).map(u=>({type:u.type,beds:u.beds==null?"":u.beds,area:u.area||"",priceFrom:u.price_from==null?null:Number(u.price_from),priceTo:u.price_to==null?null:Number(u.price_to),priceKind:u.price_kind||"",source:u.source||"",dateText:u.date_text||""}))};
+    });
+    return {id:r.id,name:r.name,nameAr:r.name_ar||undefined,developer:(r.developer&&r.developer.name)||"",logo:(r.developer&&r.developer.logo_url)||undefined,
+      region:(r.area&&r.area.name)||"",from:r.price_from==null?null:Number(r.price_from),lat:r.lat,lng:r.lng,photos:r.photos||[],features:r.features||[],services:r.services||[],
+      about:r.about||"",masterPlan:r.master_plan_url||undefined,phases};
+  })};
+}
 const AR_M=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 function fmtDate(s){if(!s)return "";const m=String(s).match(/^(\d{1,2})-(\d{1,2})-(\d{4})$/);if(!m)return s;const d=+m[1],mo=+m[2],y=+m[3];return (mo>=1&&mo<=12)?d+" "+AR_M[mo-1]+" "+y:s}
 function dateTxt(u){const t=(u&&u.dateText)||"";return /غير معلن|لسه|غير متاح/.test(t)?"":fmtDate(t)}
@@ -483,7 +507,8 @@ document.addEventListener("click",e=>{
     const nm=(document.getElementById("ln")||{}).value||"", ph=((document.getElementById("lp")||{}).value||"").replace(/[^0-9+]/g,"");
     const note=document.querySelector("[data-lnote]");
     if(nm.trim().length<2||ph.replace(/\D/g,"").length<8){if(note){note.textContent="اكتب الاسم ورقم موبايل صحيح.";note.classList.add("err")}return}
-    if(note){note.classList.remove("err");note.textContent="تمام، بنجهز رسالتك على واتساب محسن…"}
+    if(note){note.classList.remove("err");note.textContent="تمام، سجلنا طلبك وبنجهز رسالتك على واتساب محسن…"}
+    sbLead({name:nm.trim(),phone:ph,project_name:ld.dataset.lead,message:"مهتم بمشروع "+ld.dataset.lead}).catch(()=>{});
     window.location.href="https://wa.me/"+PHONE+"?text="+encodeURIComponent("أهلاً محسن، أنا "+nm.trim()+" — "+ph+".\nمهتم بمشروع "+ld.dataset.lead);
     return}
   const dc=e.target.closest("[data-fdev]");
@@ -494,4 +519,5 @@ document.addEventListener("click",e=>{
   if(e.target.closest("[data-clear]")){q="";const i=document.getElementById("q");if(i)i.value="";const box=document.getElementById("list");if(box)box.innerHTML=listHTML();const clr=document.querySelector(".search .clr");if(clr)clr.classList.remove("on");return}
   const d=e.target.closest("[data-dev]"); if(d){devFilter=devFilter===d.dataset.dev?null:d.dataset.dev;view="home";current=null;render();return}
 });
-fetch("data.json?v="+Date.now()).then(r=>r.json()).then(d=>{DATA=d;const m=location.search.match(/open=([^&]+)/);if(m)current=decodeURIComponent(m[1]);const dv=location.search.match(/dev=([^&]+)/);if(dv)devFilter=decodeURIComponent(dv[1]);const qq=location.search.match(/q=([^&]+)/);if(qq)q=decodeURIComponent(qq[1].replace(/\+/g," "));const vv=location.search.match(/view=([a-z]+)/);if(vv)view=vv[1];const tb=location.search.match(/tab=([a-z]+)/);if(tb)ptab=tb[1];if(/[?&]map=1/.test(location.search))showMap=true;["region","dev","type","beds","price"].forEach(k=>{const m=location.search.match(new RegExp("f"+k+"=([^&]+)"));if(m)F[k]=decodeURIComponent(m[1])});render()}).catch(()=>{document.getElementById("app").innerHTML='<div class="empty">مش قادر أحمّل البيانات.</div>'});
+function boot(d){DATA=d;const m=location.search.match(/open=([^&]+)/);if(m)current=decodeURIComponent(m[1]);const dv=location.search.match(/dev=([^&]+)/);if(dv)devFilter=decodeURIComponent(dv[1]);const qq=location.search.match(/q=([^&]+)/);if(qq)q=decodeURIComponent(qq[1].replace(/\+/g," "));const vv=location.search.match(/view=([a-z]+)/);if(vv)view=vv[1];const tb=location.search.match(/tab=([a-z]+)/);if(tb)ptab=tb[1];if(/[?&]map=1/.test(location.search))showMap=true;["region","dev","type","beds","price"].forEach(k=>{const m=location.search.match(new RegExp("f"+k+"=([^&]+)"));if(m)F[k]=decodeURIComponent(m[1])});render()}
+sbProjects().then(boot).catch(()=>{fetch("data.json?v="+Date.now()).then(r=>r.json()).then(boot).catch(()=>{document.getElementById("app").innerHTML='<div class="empty">مش قادر أحمّل البيانات.</div>'})});
