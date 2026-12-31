@@ -53,7 +53,8 @@ function payText(p){
   if(!p) return "";
   const parts=p.split("·").map(x=>x.trim()).filter(Boolean);
   if(!parts.length) return "";
-  const down=parts[0].replace(/after 1 month/i,"بعد شهر").replace(/after (\d+) months?/i,"بعد $1 شهر");
+  const mo=(n)=>{const k=parseInt(n,10);return k===1?"شهر":k===2?"شهرين":k<=10?k+" شهور":k+" شهر"};
+  const down=parts[0].replace(/after (\d+) months?/i,(m,n)=>"بعد "+mo(n)).replace(/after 1 month/i,"بعد شهر");
   const inst=parts.slice(1).join(" · ");
   return ` · المقدم: ${down}`+(inst?` · التقسيط: ${inst}`:"");
 }
