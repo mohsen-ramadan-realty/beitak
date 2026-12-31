@@ -1,7 +1,7 @@
 const PHONE="201112599998";
 const WA="https://wa.me/"+PHONE;
 const LOCAL="01112599998";
-const CHK="السعر والمتاح يتأكدوا قبل الحجز";
+const CHK="الأسعار والمتاح بيتأكدوا قبل الحجز";
 const fmt=n=>n==null?"":Math.round(n).toLocaleString("en-US");
 let DATA=null, view="home", current=null, devFilter=null, q="";
 let ptab="projects", F={region:null,dev:null,type:null,beds:null,price:null}, showMap=false;
@@ -166,16 +166,17 @@ function card(p,i){
       <div>
         <div class="p-name">${p.name}</div>
         <div class="p-dev">${p.logo?`<img class="dl" src="${p.logo}" alt="${p.developer}">`:""}${p.developer}</div>
+        <div class="p-reg">${p.region||""}</div>
       </div>
       <div class="acts">
         <button class="ico${favs.has(p.name)?" on":""}" data-fav="${p.name}" aria-label="أضف للمفضلة" aria-pressed="${favs.has(p.name)}"><svg viewBox="0 0 24 24" width="16" height="16" fill="${favs.has(p.name)?"currentColor":"none"}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 8.6a5 5 0 0 0-8.8-2.4A5 5 0 0 0 3.2 8.6c0 5 8.8 11 8.8 11s8.8-6 8.8-11z"/></svg></button>
         <button class="ico" data-share="${p.name}" aria-label="شارك المشروع"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6 15.4 6.4M8.6 13.4l6.8 4.2"/></svg></button>
       </div>
     </div>
-    <div class="p-meta"><span class="chip">${n===1?"مرحلة واحدة":n+" مرحلة"}</span>${types.map(t=>`<span class="chip t">${t}</span>`).join("")}</div>
+    <div class="p-meta"><span class="chip">${n===1?"مرحلة واحدة":n+" مرحلة"}</span>${types.map(t=>`<span class="chip t">${typeLabel(t)}</span>`).join("")}</div>
     ${paySummary(p)}
     ${p.from?`<div class="p-from">يبدأ من <b>${fmt(p.from)}</b> جنيه</div>`:""}
-    <div class="chk">${CHK}${tw?" · "+tw:""}</div>
+    <div class="chk">${CHK}</div>
     <div class="card-cta">
       <a class="mini" href="tel:+${PHONE}" data-stop="1">اتصال</a>
       <a class="mini g" href="${WA}" data-stop="1">واتساب</a>
