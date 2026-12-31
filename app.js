@@ -167,7 +167,7 @@ function card(p,i){
   const us=p.phases.flatMap(ph=>ph.units).filter(u=>u.priceFrom);
   const cheap=us.length?us.reduce((x,y)=>x.priceFrom<=y.priceFrom?x:y):null;
   return `<div class="card has-scene" style="--i:${i}" data-open="${p.name}">
-    ${scene(p)}
+    ${(p.photos&&p.photos.length)?`<div class="scene"><img class="ph" src="${p.photos[0]}" alt="${p.name}" loading="lazy"></div>`:scene(p)}
     <div class="c-top">
       <div>
         <div class="p-name">${p.name}</div>
@@ -263,17 +263,17 @@ function mapHTML(){
   const W=330, H=W/ar;
   const base=list.map(p=>({p,bx:((p.lng*kx-xmin)/dx)*W,by:((ymax-p.lat)/dy)*H}));
   const buckets={};
-  base.forEach((o,i)=>{const k=Math.round(o.bx/74)+","+Math.round(o.by/74);(buckets[k]=buckets[k]||[]).push(i);});
+  base.forEach((o,i)=>{const k=Math.round(o.bx/82)+","+Math.round(o.by/82);(buckets[k]=buckets[k]||[]).push(i);});
   const pos=base.map(o=>({p:o.p,x:o.bx,y:o.by}));
   Object.values(buckets).forEach(idx=>{
     if(idx.length===1) return;
-    const cx=Math.min(Math.max(idx.reduce((s,i)=>s+base[i].bx,0)/idx.length,34),W-34);
-    const cy=Math.min(Math.max(idx.reduce((s,i)=>s+base[i].by,0)/idx.length,34),H-34);
-    const r=idx.length>6?27:22;
+    const cx=Math.min(Math.max(idx.reduce((s,i)=>s+base[i].bx,0)/idx.length,40),W-40);
+    const cy=Math.min(Math.max(idx.reduce((s,i)=>s+base[i].by,0)/idx.length,40),H-40);
+    const r=idx.length>6?32:26;
     idx.forEach((i,j)=>{const ang=-Math.PI/2+(j*2*Math.PI)/idx.length;
       pos[i].x=cx+Math.cos(ang)*r; pos[i].y=cy+Math.sin(ang)*r;});
   });
-  pos.forEach(o=>{o.x=Math.min(Math.max(o.x,14),W-14); o.y=Math.min(Math.max(o.y,14),H-14);});
+  pos.forEach(o=>{o.x=Math.min(Math.max(o.x,22),W-22); o.y=Math.min(Math.max(o.y,22),H-22);});
   const out=pos.map(o=>({p:o.p,x:o.x/W*100,y:o.y/H*100}));
   return `<div class="mapcard">
     <div class="mapbox" style="aspect-ratio:${ar.toFixed(2)}/1">
