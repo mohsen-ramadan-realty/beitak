@@ -3,7 +3,7 @@ const WA="https://wa.me/"+PHONE;
 const LOCAL="01112599998";
 const CHK="السعر والمتاح يتأكدوا قبل الحجز";
 const fmt=n=>n==null?"":Math.round(n).toLocaleString("en-US");
-let DATA=null, view="home", current=null, devFilter=null;
+let DATA=null, view="home", current=null, devFilter=null, q="";
 const favs=new Set(JSON.parse(localStorage.getItem("beitak_favs")||"[]"));
 const saveFavs=()=>localStorage.setItem("beitak_favs",JSON.stringify([...favs]));
 
@@ -86,6 +86,26 @@ function scene(p){
     ${bs}
   </svg><span class="lbl">رسم توضيحي</span></div>`;
 }
+function norm(s){
+  return (s||"").toString()
+    .replace(/[\u064B-\u0652\u0670\u0640]/g,"")
+    .replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه")
+    .replace(/\s+/g," ").trim().toLowerCase();
+}
+function matches(p,query){
+  const n=norm(query); if(!n) return true;
+  const hay=[p.name,p.developer,...p.phases.map(ph=>ph.name),...p.phases.flatMap(ph=>ph.units.map(u=>u.type))].join(" ");
+  const h=norm(hay);
+  return n.split(" ").filter(Boolean).every(w=>h.includes(w));
+}
+function listHTML(){
+  const base=devFilter?DATA.projects.filter(p=>p.developer===devFilter):DATA.projects;
+  const list=q?base.filter(p=>matches(p,q)):base;
+  const shown=q?list:mix(list).slice(0,6);
+  const head=q?"نتائج البحث":(devFilter||"مشروعات مختارة");
+  const body=shown.length?shown.map((p,i)=>card(p,i)).join(""):(q?'<div class="empty">مفيش نتائج للبحث ده</div>':"");
+  return `<h2>${head}</h2>${body}`;
+}
 function card(p,i){
   const n=p.phases.length;
   return `<div class="card has-scene" style="--i:${i}" data-open="${p.name}">
@@ -156,15 +176,18 @@ function render(){
   if(current){const p=DATA.projects.find(x=>x.name===current);app.innerHTML=p?projectView(p):"";document.querySelectorAll(".calc").forEach(calcUpdate);window.scrollTo(0,0);return}
   if(view==="home"){
     const devs=[...new Set(DATA.projects.map(p=>p.developer))];
-    const list=devFilter?DATA.projects.filter(p=>p.developer===devFilter):DATA.projects;
     app.innerHTML=`<section class="hero">
       <h1>بيتك القادم<span class="g">تختاره وإنت فاهم</span></h1>
       <p>أسعار البداية بمصدرها، وتتأكد قبل الحجز</p>
     </section>
+    <div class="search">
+      <svg class="ic" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="text" inputmode="search" autocomplete="off" placeholder="دور على مشروع أو مطور أو منطقة" value="${q.replace(/"/g,"&quot;")}" aria-label="بحث">
+      <button class="clr${q?" on":""}" data-clear="1" aria-label="مسح البحث">×</button>
+    </div>
     <div class="devs">${devs.map(d=>`<button class="dev" data-dev="${d}" aria-pressed="${devFilter===d}"><span class="c${devFilter===d?" on":""}">${d.slice(0,2)}</span><span>${d}</span></button>`).join("")}</div>
-    <h2>مشروعات مختارة</h2>`
-      +mix(list).slice(0,devFilter?99:6).map((p,i)=>card(p,i)).join("")
-      +`<div style="margin-top:4px"><button class="btn ghost" data-view="projects">كل المشروعات</button></div>`;
+    <div id="list">${listHTML()}</div>
+    <div style="margin-top:4px"><button class="btn ghost" data-view="projects">كل المشروعات</button></div>`;
   } else if(view==="projects"){
     const list=devFilter?DATA.projects.filter(p=>p.developer===devFilter):DATA.projects;
     app.innerHTML=`<h2>كل المشروعات (${list.length})</h2>`+mix(list).map((p,i)=>card(p,i)).join("");
@@ -182,11 +205,15 @@ function render(){
   window.scrollTo(0,0);
 }
 document.querySelectorAll("[data-wa]").forEach(a=>a.href=WA);
-document.addEventListener("input",e=>{const c=e.target.closest("[data-calc]");if(c)calcUpdate(c)});
+document.addEventListener("input",e=>{
+  const c=e.target.closest("[data-calc]"); if(c){calcUpdate(c);return}
+  if(e.target.id==="q"){q=e.target.value;const box=document.getElementById("list");if(box)box.innerHTML=listHTML();const clr=document.querySelector(".search .clr");if(clr)clr.classList.toggle("on",!!q)}
+});
 document.addEventListener("click",e=>{
   const open=e.target.closest("[data-open]"); if(open){current=open.dataset.open;render();return}
   if(e.target.closest("[data-back]")){current=null;render();return}
   const v=e.target.closest("[data-view]"); if(v){view=v.dataset.view;current=null;render();return}
+  if(e.target.closest("[data-clear]")){q="";const i=document.getElementById("q");if(i)i.value="";const box=document.getElementById("list");if(box)box.innerHTML=listHTML();const clr=document.querySelector(".search .clr");if(clr)clr.classList.remove("on");return}
   const d=e.target.closest("[data-dev]"); if(d){devFilter=devFilter===d.dataset.dev?null:d.dataset.dev;view="home";current=null;render();return}
 });
-fetch("data.json?v="+Date.now()).then(r=>r.json()).then(d=>{DATA=d;const m=location.search.match(/open=([^&]+)/);if(m)current=decodeURIComponent(m[1]);const dv=location.search.match(/dev=([^&]+)/);if(dv)devFilter=decodeURIComponent(dv[1]);render()}).catch(()=>{document.getElementById("app").innerHTML='<div class="empty">مش قادر أحمّل البيانات.</div>'});
+fetch("data.json?v="+Date.now()).then(r=>r.json()).then(d=>{DATA=d;const m=location.search.match(/open=([^&]+)/);if(m)current=decodeURIComponent(m[1]);const dv=location.search.match(/dev=([^&]+)/);if(dv)devFilter=decodeURIComponent(dv[1]);const qq=location.search.match(/q=([^&]+)/);if(qq)q=decodeURIComponent(qq[1].replace(/\+/g," "));render()}).catch(()=>{document.getElementById("app").innerHTML='<div class="empty">مش قادر أحمّل البيانات.</div>'});
