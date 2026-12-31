@@ -175,7 +175,7 @@ function card(p,i){
     <div class="p-meta"><span class="chip">${n===1?"مرحلة واحدة":n+" مرحلة"}</span>${types.map(t=>`<span class="chip t">${t}</span>`).join("")}</div>
     ${paySummary(p)}
     ${p.from?`<div class="p-from">يبدأ من <b>${fmt(p.from)}</b> جنيه</div>`:""}
-    <div class="chk">${CHK}${tw?" · تاريخ السعر غير معلن":""}</div>
+    <div class="chk">${CHK}${tw?" · "+tw:""}</div>
     <div class="card-cta">
       <a class="mini" href="tel:+${PHONE}" data-stop="1">اتصال</a>
       <a class="mini g" href="${WA}" data-stop="1">واتساب</a>
@@ -281,10 +281,10 @@ function projectView(p){
   const rows=p.phases.map((ph,i)=>`
     <div class="phase">
       <div class="ph-name">${ph.name}</div>
-      <div class="ph-meta">التسليم: ${arYears(ph.delivery)}${payText(ph.payment)}</div>
+      <div class="ph-meta">${ph.delivery?"التسليم: "+arYears(ph.delivery):""}${payText(ph.payment)}</div>
       ${ph.units.map(u=>`<div class="u">
         <div><div class="u-t">${typeLabel(u.type)}${u.beds?" · "+u.beds+" غرف":""}</div>
-        <div class="u-s"><span class="a">المساحة: ${areaText(u.area)} م²</span><span class="src">${u.source}${u.dateText?"، "+u.dateText:""}</span></div></div>
+        <div class="u-s">${u.area?`<span class="a">المساحة: ${areaText(u.area)} م²</span>`:""}<span class="src">${u.source}${u.dateText?"، "+u.dateText:""}</span></div></div>
         <div class="u-p">${priceText(u)}</div>
       </div>`).join("")}
       ${calcHTML(ph,i)}
