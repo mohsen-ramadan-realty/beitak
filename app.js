@@ -4,6 +4,8 @@ const LOCAL="01112599998";
 const CHK="السعر والمتاح يتأكدوا قبل الحجز";
 const fmt=n=>n==null?"":Math.round(n).toLocaleString("en-US");
 let DATA=null, view="home", current=null, devFilter=null, q="";
+let ptab="projects", F={region:null,dev:null,type:null,beds:null,price:null};
+const PRICE_BUCKETS=[{k:"a",t:"أقل من 5 مليون",min:0,max:5000000},{k:"b",t:"5 – 10 مليون",min:5000000,max:10000000},{k:"c",t:"10 – 20 مليون",min:10000000,max:20000000},{k:"d",t:"أكثر من 20 مليون",min:20000000,max:Infinity}];
 const favs=new Set(JSON.parse(localStorage.getItem("beitak_favs")||"[]"));
 const saveFavs=()=>localStorage.setItem("beitak_favs",JSON.stringify([...favs]));
 
@@ -106,15 +108,78 @@ function listHTML(){
   const body=shown.length?shown.map((p,i)=>card(p,i)).join(""):(q?'<div class="empty">مفيش نتائج للبحث ده</div>':"");
   return `<h2>${head}</h2>${body}`;
 }
+function paySummary(p){
+  const plans=p.phases.map(ph=>planOf(ph)).filter(Boolean);
+  if(!plans.length) return "";
+  const dp=Math.min(...plans.map(x=>x.dp)), yrs=Math.max(...plans.map(x=>x.years));
+  return `<div class="p-pay">المقدم من ${dp}% · تقسيط حتى ${yrs} سنة</div>`;
+}
+const TYPE_FIX={"twinhouse":"Twin House","townhouse":"Town House","adminstrative":"Administrative","serviceapartment":"Service Apartment"};
+function typeLabel(t){const k=(t||"").replace(/[\s-]+/g,"").toLowerCase();return TYPE_FIX[k]||t}
+function unitTypes(p){
+  return [...new Set(p.phases.flatMap(ph=>ph.units.map(u=>typeLabel(u.type))))].filter(Boolean);
+}
+function allUnits(){
+  const out=[];
+  DATA.projects.forEach(p=>p.phases.forEach(ph=>ph.units.forEach(u=>out.push({p,ph,u}))));
+  return out;
+}
+function projPass(p){
+  if(q&&!matches(p,q)) return false;
+  if(F.dev&&p.developer!==F.dev) return false;
+  if(F.type&&!unitTypes(p).includes(F.type)) return false;
+  if(F.beds&&!p.phases.some(ph=>ph.units.some(u=>String(u.beds)===String(F.beds)))) return false;
+  if(F.price){const b=PRICE_BUCKETS.find(x=>x.k===F.price); if(b&&!(p.from>=b.min&&p.from<b.max)) return false}
+  if(F.region&&(p.region||"")!==F.region) return false;
+  return true;
+}
+function unitPass(x){
+  const {p,ph,u}=x;
+  if(q&&!matches(p,q)) return false;
+  if(F.dev&&p.developer!==F.dev) return false;
+  if(F.type&&u.type!==F.type) return false;
+  if(F.beds&&String(u.beds)!==String(F.beds)) return false;
+  if(F.price){const b=PRICE_BUCKETS.find(y=>y.k===F.price); if(b&&!(u.priceFrom>=b.min&&u.priceFrom<b.max)) return false}
+  if(F.region&&(p.region||"")!==F.region) return false;
+  return true;
+}
+function sel(name,label,opts,val){
+  return `<label class="f"><span>${label}</span><select data-f="${name}"><option value="">الكل</option>${opts.map(o=>`<option value="${o.v}"${val===o.v?" selected":""}>${o.t}</option>`).join("")}</select></label>`;
+}
+function projectsListHTML(){
+  const ps=DATA.projects.filter(projPass);
+  if(ptab==="projects"){
+    return `<div class="count">عدد النتائج: ${ps.length}</div>`+(ps.length?ps.map((p,i)=>card(p,i)).join(""):`<div class="empty">مفيش نتائج للفلاتر دي</div>`);
+  }
+  const us=allUnits().filter(unitPass);
+  return `<div class="count">عدد النتائج: ${us.length}</div>`+(us.length?us.map(x=>`<div class="urow" data-open="${x.p.name}">
+      <div><div class="u-t">${typeLabel(x.u.type)}${x.u.beds?" · "+x.u.beds+" غرف":""}</div>
+      <div class="u-s"><span class="a">${x.p.name}${x.ph.name!==x.p.name?" · "+x.ph.name:""}</span><span class="src">${x.u.source}${x.u.dateText?"، "+x.u.dateText:""}</span></div></div>
+      <div class="u-p">${priceText(x.u)}</div></div>`).join(""):`<div class="empty">مفيش نتائج للفلاتر دي</div>`);
+}
+
 function card(p,i){
-  const n=p.phases.length;
+  const n=p.phases.length, types=unitTypes(p).slice(0,3), tw=/تطوير/.test(p.developer);
   return `<div class="card has-scene" style="--i:${i}" data-open="${p.name}">
     ${scene(p)}
-    <div class="p-name">${p.name}</div>
-    <div class="p-dev">${p.developer}</div>
-    <div class="p-meta"><span class="chip">${n===1?"مرحلة واحدة":n+" مرحلة"}</span></div>
+    <div class="c-top">
+      <div>
+        <div class="p-name">${p.name}</div>
+        <div class="p-dev">${p.developer}</div>
+      </div>
+      <div class="acts">
+        <button class="ico${favs.has(p.name)?" on":""}" data-fav="${p.name}" aria-label="أضف للمفضلة" aria-pressed="${favs.has(p.name)}"><svg viewBox="0 0 24 24" width="16" height="16" fill="${favs.has(p.name)?"currentColor":"none"}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 8.6a5 5 0 0 0-8.8-2.4A5 5 0 0 0 3.2 8.6c0 5 8.8 11 8.8 11s8.8-6 8.8-11z"/></svg></button>
+        <button class="ico" data-share="${p.name}" aria-label="شارك المشروع"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6 15.4 6.4M8.6 13.4l6.8 4.2"/></svg></button>
+      </div>
+    </div>
+    <div class="p-meta"><span class="chip">${n===1?"مرحلة واحدة":n+" مرحلة"}</span>${types.map(t=>`<span class="chip t">${t}</span>`).join("")}</div>
+    ${paySummary(p)}
     ${p.from?`<div class="p-from">يبدأ من <b>${fmt(p.from)}</b> جنيه</div>`:""}
-    <div class="chk">${CHK}${/تطوير/.test(p.developer)?" · تاريخ السعر غير معلن":""}</div>
+    <div class="chk">${CHK}${tw?" · تاريخ السعر غير معلن":""}</div>
+    <div class="card-cta">
+      <a class="mini" href="tel:+${PHONE}" data-stop="1">اتصال</a>
+      <a class="mini g" href="${WA}" data-stop="1">واتساب</a>
+    </div>
   </div>`;
 }
 function calcHTML(ph, idx){
@@ -156,7 +221,7 @@ function projectView(p){
       <div class="ph-name">${ph.name}</div>
       <div class="ph-meta">التسليم: ${arYears(ph.delivery)}${payText(ph.payment)}</div>
       ${ph.units.map(u=>`<div class="u">
-        <div><div class="u-t">${u.type}${u.beds?" · "+u.beds+" غرف":""}</div>
+        <div><div class="u-t">${typeLabel(u.type)}${u.beds?" · "+u.beds+" غرف":""}</div>
         <div class="u-s"><span class="a">المساحة: ${areaText(u.area)} م²</span><span class="src">${u.source}${u.dateText?"، "+u.dateText:""}</span></div></div>
         <div class="u-p">${priceText(u)}</div>
       </div>`).join("")}
@@ -189,8 +254,35 @@ function render(){
     <div id="list">${listHTML()}</div>
     <div style="margin-top:4px"><button class="btn ghost" data-view="projects">كل المشروعات</button></div>`;
   } else if(view==="projects"){
-    const list=devFilter?DATA.projects.filter(p=>p.developer===devFilter):DATA.projects;
-    app.innerHTML=`<h2>كل المشروعات (${list.length})</h2>`+mix(list).map((p,i)=>card(p,i)).join("");
+    const devs=[...new Set(DATA.projects.map(p=>p.developer))];
+    const types=[...new Set(DATA.projects.flatMap(p=>unitTypes(p)))].sort();
+    const beds=[...new Set(DATA.projects.flatMap(p=>p.phases.flatMap(ph=>ph.units.map(u=>u.beds))).filter(Boolean))].sort((x,y)=>x-y);
+    const regions=[...new Set(DATA.projects.map(p=>p.region).filter(Boolean))];
+    const recent=DATA.projects.filter(p=>p.phases.some(ph=>ph.units.some(u=>u.dateText&&u.dateText!=="تاريخ السعر غير معلن")));
+    app.innerHTML=`
+      <h2 class="scr-t">المشروعات</h2>
+      <div class="search">
+        <svg class="ic" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="pq" type="text" inputmode="search" autocomplete="off" placeholder="دور على مشروع أو مطور" value="${q.replace(/"/g,"&quot;")}" aria-label="بحث في المشروعات">
+        <button class="clr${q?" on":""}" data-pclear="1" aria-label="مسح البحث">×</button>
+      </div>
+      <div class="offers-h"><h2>إطلاقات وعروض</h2><button class="lnk" data-offers-all="1">عرض الكل</button></div>
+      <div class="offers">${recent.map(p=>`<button class="offer" data-open="${p.name}">
+          <div class="o-n">${p.name}</div>
+          <div class="o-d">متاح حديثاً · ${(p.phases.flatMap(ph=>ph.units).find(u=>u.dateText)||{}).dateText||""}</div>
+          <div class="o-p">${p.from?"من "+fmt(p.from)+" جنيه":""}</div></button>`).join("")}</div>
+      <div class="tabs">
+        <button class="tab${ptab==="projects"?" on":""}" data-tab="projects">المشروعات</button>
+        <button class="tab${ptab==="units"?" on":""}" data-tab="units">الوحدات</button>
+      </div>
+      <div class="filters">
+        ${sel("region","المنطقة",regions.map(r=>({v:r,t:r})),F.region)}
+        ${sel("dev","المطور",devs.map(d=>({v:d,t:d})),F.dev)}
+        ${sel("type","النوع",types.map(t=>({v:t,t})),F.type)}
+        ${sel("beds","الغرف",beds.map(b=>({v:String(b),t:String(b)})),F.beds)}
+        ${sel("price","السعر",PRICE_BUCKETS.map(b=>({v:b.k,t:b.t})),F.price)}
+      </div>
+      <div id="plist">${projectsListHTML()}</div>`;
   } else if(view==="favs"){
     const list=DATA.projects.filter(p=>favs.has(p.name));
     app.innerHTML=`<h2>المفضلة</h2>`+(list.length?list.map((p,i)=>card(p,i)).join(""):`<div class="empty">مفيش مشروعات في المفضلة لسه.</div>`);
@@ -204,7 +296,24 @@ function render(){
   document.querySelectorAll(".bar button").forEach(b=>b.classList.toggle("on",b.dataset.view===view));
   window.scrollTo(0,0);
 }
+document.addEventListener("input",e=>{
+  if(e.target.id!=="pq") return;
+  q=e.target.value;
+  const box=document.getElementById("plist"); if(box) box.innerHTML=projectsListHTML();
+  const clr=document.querySelector(".search .clr"); if(clr) clr.classList.toggle("on",!!q);
+});
+document.addEventListener("click",e=>{
+  if(!e.target.closest("[data-pclear]")) return;
+  q=""; const i=document.getElementById("pq"); if(i) i.value="";
+  const box=document.getElementById("plist"); if(box) box.innerHTML=projectsListHTML();
+  const clr=document.querySelector(".search .clr"); if(clr) clr.classList.remove("on");
+});
 document.querySelectorAll("[data-wa]").forEach(a=>a.href=WA);
+document.addEventListener("change",e=>{
+  const s=e.target.closest("[data-f]"); if(!s) return;
+  F[s.dataset.f]=s.value||null;
+  const box=document.getElementById("plist"); if(box) box.innerHTML=projectsListHTML();
+});
 document.addEventListener("input",e=>{
   const c=e.target.closest("[data-calc]"); if(c){calcUpdate(c);return}
   if(e.target.id==="q"){q=e.target.value;const box=document.getElementById("list");if(box)box.innerHTML=listHTML();const clr=document.querySelector(".search .clr");if(clr)clr.classList.toggle("on",!!q)}
@@ -212,8 +321,16 @@ document.addEventListener("input",e=>{
 document.addEventListener("click",e=>{
   const open=e.target.closest("[data-open]"); if(open){current=open.dataset.open;render();return}
   if(e.target.closest("[data-back]")){current=null;render();return}
+  const stop=e.target.closest("[data-stop]"); if(stop) return;
+  const fav=e.target.closest("[data-fav]");
+  if(fav){const n=fav.dataset.fav;favs.has(n)?favs.delete(n):favs.add(n);saveFavs();const p=DATA.projects.find(x=>x.name===n);fav.classList.toggle("on",favs.has(n));fav.textContent=favs.has(n)?"♥":"♡";fav.setAttribute("aria-pressed",favs.has(n));return}
+  const sh=e.target.closest("[data-share]");
+  if(sh){const n=sh.dataset.share;const url=location.origin+location.pathname+"?open="+encodeURIComponent(n);
+    if(navigator.share){navigator.share({title:n,url}).catch(()=>{})}else{navigator.clipboard&&navigator.clipboard.writeText(url);sh.classList.add("on");setTimeout(()=>{sh.classList.remove("on")},1200)}return}
+  const tab=e.target.closest("[data-tab]"); if(tab){ptab=tab.dataset.tab;render();return}
+  const oa=e.target.closest("[data-offers-all]"); if(oa){F={region:null,dev:null,type:null,beds:null,price:null};render();return}
   const v=e.target.closest("[data-view]"); if(v){view=v.dataset.view;current=null;render();return}
   if(e.target.closest("[data-clear]")){q="";const i=document.getElementById("q");if(i)i.value="";const box=document.getElementById("list");if(box)box.innerHTML=listHTML();const clr=document.querySelector(".search .clr");if(clr)clr.classList.remove("on");return}
   const d=e.target.closest("[data-dev]"); if(d){devFilter=devFilter===d.dataset.dev?null:d.dataset.dev;view="home";current=null;render();return}
 });
-fetch("data.json?v="+Date.now()).then(r=>r.json()).then(d=>{DATA=d;const m=location.search.match(/open=([^&]+)/);if(m)current=decodeURIComponent(m[1]);const dv=location.search.match(/dev=([^&]+)/);if(dv)devFilter=decodeURIComponent(dv[1]);const qq=location.search.match(/q=([^&]+)/);if(qq)q=decodeURIComponent(qq[1].replace(/\+/g," "));render()}).catch(()=>{document.getElementById("app").innerHTML='<div class="empty">مش قادر أحمّل البيانات.</div>'});
+fetch("data.json?v="+Date.now()).then(r=>r.json()).then(d=>{DATA=d;const m=location.search.match(/open=([^&]+)/);if(m)current=decodeURIComponent(m[1]);const dv=location.search.match(/dev=([^&]+)/);if(dv)devFilter=decodeURIComponent(dv[1]);const qq=location.search.match(/q=([^&]+)/);if(qq)q=decodeURIComponent(qq[1].replace(/\+/g," "));const vv=location.search.match(/view=([a-z]+)/);if(vv)view=vv[1];const tb=location.search.match(/tab=([a-z]+)/);if(tb)ptab=tb[1];["region","dev","type","beds","price"].forEach(k=>{const m=location.search.match(new RegExp("f"+k+"=([^&]+)"));if(m)F[k]=decodeURIComponent(m[1])});render()}).catch(()=>{document.getElementById("app").innerHTML='<div class="empty">مش قادر أحمّل البيانات.</div>'});
