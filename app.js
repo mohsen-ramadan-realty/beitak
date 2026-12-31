@@ -1,4 +1,6 @@
-const WA="https://wa.me/20111299998";
+const PHONE="201112599998";
+const WA="https://wa.me/"+PHONE;
+const LOCAL="01112599998";
 const fmt=n=>n==null?"":n.toLocaleString("en-US");
 let DATA=null, view="home", current=null;
 const favs=new Set(JSON.parse(localStorage.getItem("beitak_favs")||"[]"));
@@ -19,8 +21,9 @@ function projectCard(p){
   return `<div class="card" data-open="${p.name}">
     <div class="p-name">${p.name}</div>
     <div class="p-dev">${p.developer}</div>
-    <div class="p-meta"><span class="chip">${ph} مرحلة</span><span class="chip">${un} نوع وحدة</span></div>
+    <div class="p-meta"><span class="chip">${ph} مرحلة</span></div>
     ${p.from?`<div class="p-from">يبدأ من <b>${fmt(p.from)}</b> جنيه</div>`:""}
+    <div class="u-s" style="margin-top:8px">${CHK}</div>
   </div>`;
 }
 function projectView(p){
@@ -30,8 +33,8 @@ function projectView(p){
       <div class="ph-meta">التسليم: ${ph.delivery||"غير معلن"}${ph.payment?" · السداد: "+ph.payment:""}</div>
       ${ph.units.map(u=>`<div class="u">
         <div class="u-l">
-          <div class="u-t">${u.type}${u.beds?" · "+u.beds+" غرف":""}${u.units?" · "+u.units+" وحدة":""}</div>
-          <div class="u-s">المساحة: ${u.area||"غير معلن"} · ${u.source}${dateLine(u)?" · "+dateLine(u):""}</div>
+          <div class="u-t">${u.type}${u.beds?" · "+u.beds+" غرف":""}</div>
+          <div class="u-s">المساحة: ${u.area||"غير معلن"} · ${u.source}${u.dateText?"، "+u.dateText:""}</div>
         </div>
         <div class="u-p">${priceText(u)}</div>
       </div>`).join("")}
@@ -62,16 +65,17 @@ function render(){
     app.innerHTML=`<h2>حسابي</h2>
       <div class="card">
         <div class="p-name">محسن رمضان</div>
-        <div class="p-dev">01112599998</div>
+        <div class="p-dev">${LOCAL}</div>
         <p class="hint" style="margin:12px 0 14px">أي سؤال عن مشروع أو سعر أو معاينة، كلمني على واتساب أو على الرقم ده.</p>
         <a class="btn" href="${WA}" target="_blank" rel="noopener">واتساب</a>
-        <a class="btn ghost" href="tel:01112599998" style="margin-inline-start:8px">اتصال</a>
+        <a class="btn ghost" href="tel:+${PHONE}" style="margin-inline-start:8px">اتصال</a>
       </div>
       <p class="hint">كل الأرقام المعروضة مصدرها ملفات المطورين، ومكتوب مع كل سعر مصدره وتاريخه. الأرقام غير المعلنة مكتوب عليها «غير معلن» ومش مخترعة.</p>`;
   }
   document.querySelectorAll(".bar button").forEach(b=>b.classList.toggle("on",b.dataset.view===view));
   window.scrollTo(0,0);
 }
+document.querySelectorAll("[data-wa]").forEach(a=>a.href=WA);
 document.addEventListener("click",e=>{
   const open=e.target.closest("[data-open]"); if(open){current=open.dataset.open;render();return}
   const back=e.target.closest("[data-back]"); if(back){current=null;render();return}
