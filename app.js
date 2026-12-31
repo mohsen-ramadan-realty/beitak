@@ -81,4 +81,4 @@ document.addEventListener("click",e=>{
   const back=e.target.closest("[data-back]"); if(back){current=null;render();return}
   const v=e.target.closest("[data-view]"); if(v){view=v.dataset.view;current=null;render();return}
 });
-fetch("data.json").then(r=>r.json()).then(d=>{DATA=d;const m=location.search.match(/open=([^&]+)/);if(m){current=decodeURIComponent(m[1])}render()}).catch(()=>{document.getElementById("app").innerHTML='<div class="empty">مش قادر أحمّل البيانات.</div>'});
+fetch("data.json?v="+Date.now()).then(r=>r.json()).then(d=>{DATA=d;const m=location.search.match(/open=([^&]+)/);if(m){current=decodeURIComponent(m[1])}render()}).catch(()=>{document.getElementById("app").innerHTML='<div class="empty">مش قادر أحمّل البيانات.</div>'});
