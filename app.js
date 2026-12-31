@@ -250,14 +250,13 @@ function featBlock(p){
   const part=(t,arr)=>arr.length?`<div class="sec"><h3>${t}</h3><div class="feat">${arr.map(x=>`<span class="chip t">${x}</span>`).join("")}</div></div>`:"";
   return part("المميزات",f)+part("الخدمات",s);
 }
+function mapSlug(n){return n.toLowerCase().replace(/ /g,"-").replace(/\./g,"")}
 function projMap(p){
   if(!p.lat||!p.lng) return "";
-  const dLat=0.008, dLng=0.012;
-  const bbox=[(p.lng-dLng).toFixed(6),(p.lat-dLat).toFixed(6),(p.lng+dLng).toFixed(6),(p.lat+dLat).toFixed(6)].join("%2C");
-  const src=`https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${p.lat}%2C${p.lng}`;
+  const src="img/map-"+mapSlug(p.name)+".jpg";
   return `<div class="sec"><h3>الموقع على الخريطة</h3>
-    <div class="pmap"><iframe src="${src}" loading="eager" title="خريطة ${p.name}" referrerpolicy="no-referrer"></iframe></div>
-    <div class="mapnote">دبوس ${p.name} على الخريطة · الإحداثيات ${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}</div></div>`;
+    <div class="pmap"><img src="${src}" alt="موقع ${p.name} على الخريطة" loading="lazy"></div>
+    <div class="mapnote">دبوس ${p.name} على الخريطة · الإحداثيات ${p.lat.toFixed(5)}, ${p.lng.toFixed(5)} · خريطة الشارع المفتوح © مساهمو OpenStreetMap</div></div>`;
 }
 function placeBlock(p){
   const map=p.mapEmbed, plan=p.masterPlan;
