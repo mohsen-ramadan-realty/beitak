@@ -15,9 +15,9 @@ const saveFavs=()=>localStorage.setItem("beitak_favs",JSON.stringify([...favs]))
 
 function planOf(ph){
   const t=(ph.payment||"").trim(); if(!t) return null;
-  const m=t.match(/([\d.]+)\s*%/); const y=t.match(/(\d+)\s*سنة/);
+  const m=t.match(/([\d.]+)\s*%/); const y=t.match(/(\d+)\s*سنة|(\d+)\s*سنوات/);
   if(!m||!y) return null;
-  const dp=parseFloat(m[1]), years=parseInt(y[1]);
+  const dp=parseFloat(m[1]), years=parseInt(y[1]||y[2],10);
   if(!isFinite(dp)||!isFinite(years)||dp<=0||dp>=100||years<=0) return null;
   return {dp, years};
 }
@@ -231,16 +231,33 @@ function srcOf(p){
 function waProj(name){
   return "https://wa.me/"+PHONE+"?text="+encodeURIComponent("أهلاً محسن، مهتم بمشروع "+name+" وعايز أعرف التفاصيل");
 }
+const HEART=`<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 8.6a5 5 0 0 0-8.8-2.4A5 5 0 0 0 3.2 8.6c0 5 8.8 11 8.8 11s8.8-6 8.8-11z"/></svg>`;
+const SHAREIC=`<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6 15.4 6.4M8.6 13.4l6.8 4.2"/></svg>`;
 function galleryHTML(p){
   const photos=(p.photos||[]);
-  if(!photos.length) return `<div class="gal"><div class="gt big">${scene(p)}</div></div>`;
-  return `<div class="gal">${photos.map((src,i)=>`<div class="gt${i===0?" big":""}"><img src="${src}" alt="${p.name}" loading="lazy"></div>`).join("")}</div>`;
+  const acts=`<div class="g-acts">
+    <button class="ico${favs.has(p.name)?" on":""}" data-fav="${p.name}" aria-label="أضف للمفضلة" aria-pressed="${favs.has(p.name)}">${HEART}</button>
+    <button class="ico" data-share="${p.name}" aria-label="شارك المشروع">${SHAREIC}</button></div>`;
+  const slides=photos.length
+    ? photos.map((src,i)=>`<div class="gx"><img src="${src}" alt="${p.name}" loading="${i?"lazy":"eager"}"></div>`).join("")
+    : `<div class="gx"><div class="scene">${scene(p)}</div></div>`;
+  return `<div class="gwrap">${acts}<div class="galx" id="galx">${slides}</div>
+    ${photos.length>1?`<div class="gcount" id="gcount">1 / ${photos.length}</div>`:""}</div>`;
 }
 function featBlock(p){
   const f=(p.features||[]), s=(p.services||[]);
   if(!f.length&&!s.length) return "";
   const part=(t,arr)=>arr.length?`<div class="sec"><h3>${t}</h3><div class="feat">${arr.map(x=>`<span class="chip t">${x}</span>`).join("")}</div></div>`:"";
   return part("المميزات",f)+part("الخدمات",s);
+}
+function projMap(p){
+  if(!p.lat||!p.lng) return "";
+  const dLat=0.008, dLng=0.012;
+  const bbox=[(p.lng-dLng).toFixed(6),(p.lat-dLat).toFixed(6),(p.lng+dLng).toFixed(6),(p.lat+dLat).toFixed(6)].join("%2C");
+  const src=`https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${p.lat}%2C${p.lng}`;
+  return `<div class="sec"><h3>الموقع على الخريطة</h3>
+    <div class="pmap"><iframe src="${src}" loading="lazy" title="خريطة ${p.name}" referrerpolicy="no-referrer"></iframe></div>
+    <div class="mapnote">دبوس ${p.name} على الخريطة · الإحداثيات ${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}</div></div>`;
 }
 function placeBlock(p){
   const map=p.mapEmbed, plan=p.masterPlan;
@@ -316,17 +333,20 @@ function projectView(p){
     <div class="card" style="--i:0">
       <div class="p-name">${p.name}</div>
       ${p.nameAr?`<div class="p-ar">${p.nameAr}</div>`:""}
+      <div class="p-reg">${p.region||""}</div>
       <div class="p-dev">${p.logo?`<img class="dl" src="${p.logo}" alt="${p.developer}">`:""}${p.developer}</div>
+      ${p.from?`<div class="p-from">يبدأ من <b>${fmt(p.from)}</b> جنيه</div>`:""}
+      ${src?`<div class="p-src">${src}</div>`:""}
       ${galleryHTML(p)}
       ${p.about?`<div class="sec"><h3>عن المشروع</h3><div class="about">${p.about.split("\n").map(t=>`<p>${t}</p>`).join("")}</div></div>`:""}
       <div class="sec"><h3>نبذة عن المشروع</h3>
         <div class="note">
           <div>المطور: ${p.developer}</div>
           <div>${n===1?"مرحلة واحدة":n+" مراحل"}${types.length?" · أنواع الوحدات: "+types.join(" · "):""}</div>
-          ${p.from?`<div>يبدأ من ${fmt(p.from)} جنيه${src?" — "+src:""}</div>`:""}
         </div>
       </div>
       ${featBlock(p)}
+      ${projMap(p)}
       ${placeBlock(p)}
       ${rows}
     </div>
@@ -339,16 +359,19 @@ function projectView(p){
       <button class="btn gold" data-lead="${p.name}">أنا مهتم</button>
       <div class="lnote" data-lnote></div>
     </div>
-    <div class="pbar">
+    <div class="pbar three">
       <a href="tel:+${PHONE}">اتصال</a>
       <a class="g" href="${waProj(p.name)}">واتساب</a>
+      <button class="i" data-lead-scroll="1">مهتم</button>
     </div>`;
 }
 function render(){
   const app=document.getElementById("app");
   if(!DATA){app.innerHTML='<div class="empty">جاري التحميل…</div>';return}
   document.body.classList.remove("proj");
-  if(current){document.body.classList.add("proj");const p=DATA.projects.find(x=>x.name===current);app.innerHTML=p?projectView(p):"";document.querySelectorAll(".calc").forEach(calcUpdate);window.scrollTo(0,0);return}
+  if(current){document.body.classList.add("proj");const p=DATA.projects.find(x=>x.name===current);app.innerHTML=p?projectView(p):"";document.querySelectorAll(".calc").forEach(calcUpdate);
+    const gx=document.getElementById("galx"), gc=document.getElementById("gcount");
+    if(gx&&gc) gx.addEventListener("scroll",()=>{gc.textContent=(Math.round(gx.scrollLeft/gx.clientWidth)+1)+" / "+gx.children.length},{passive:true});window.scrollTo(0,0);return}
   if(view==="home"){
     const devs=[...new Set(DATA.projects.map(p=>p.developer))];
     app.innerHTML=`<section class="hero">
@@ -435,6 +458,8 @@ document.addEventListener("click",e=>{
   const open=e.target.closest("[data-open]"); if(open){current=open.dataset.open;render();return}
   if(e.target.closest("[data-back]")){current=null;render();return}
   const stop=e.target.closest("[data-stop]"); if(stop) return;
+  const ls=e.target.closest("[data-lead-scroll]");
+  if(ls){const f=document.querySelector(".lead");if(f){f.scrollIntoView({behavior:"smooth",block:"center"});const n=document.getElementById("ln");if(n)setTimeout(()=>n.focus({preventScroll:true}),350)}return}
   const fav=e.target.closest("[data-fav]");
   if(fav){const n=fav.dataset.fav;favs.has(n)?favs.delete(n):favs.add(n);saveFavs();const p=DATA.projects.find(x=>x.name===n);fav.classList.toggle("on",favs.has(n));fav.textContent=favs.has(n)?"♥":"♡";fav.setAttribute("aria-pressed",favs.has(n));return}
   const sh=e.target.closest("[data-share]");
