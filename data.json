@@ -1236,7 +1236,7 @@
    "region": "القاهرة الجديدة",
    "lat": 30.0936967,
    "lng": 31.706142,
-   "logo": "img/madinet.png",
+   "logo": "img/madinet-mark.png",
    "photos": [
     "img/p-sarai.jpg",
     "img/p-sarai-g1.jpg",
@@ -1509,7 +1509,7 @@
    "region": "القاهرة الجديدة",
    "lat": 30.0683665,
    "lng": 31.4065691,
-   "logo": "img/madinet.png",
+   "logo": "img/madinet-mark.png",
    "photos": [
     "img/p-tajcity.jpg",
     "img/p-taj-g1.jpg",
@@ -1738,7 +1738,7 @@
    "region": "هليوبوليس الجديدة",
    "lat": 30.162499,
    "lng": 31.6822,
-   "logo": "img/madinet.png",
+   "logo": "img/madinet-mark.png",
    "photos": [
     "img/p-talala.jpg",
     "img/p-talala-g1.jpg",
@@ -1932,7 +1932,7 @@
    "region": "مدينة المستقبل",
    "lat": 30.0746875,
    "lng": 31.6810625,
-   "logo": "img/madinet.png",
+   "logo": "img/madinet-mark.png",
    "photos": [
     "img/p-butterfly.jpg",
     "img/p-butterfly-g1.jpg",
