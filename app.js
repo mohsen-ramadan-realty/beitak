@@ -2,6 +2,10 @@ const PHONE="201112599998";
 const WA="https://wa.me/"+PHONE;
 const LOCAL="01112599998";
 const CHK="الأسعار والمتاح بيتأكدوا قبل الحجز";
+const AR_M=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+function fmtDate(s){if(!s)return "";const m=String(s).match(/^(\d{1,2})-(\d{1,2})-(\d{4})$/);if(!m)return s;const d=+m[1],mo=+m[2],y=+m[3];return (mo>=1&&mo<=12)?d+" "+AR_M[mo-1]+" "+y:s}
+function dateTxt(u){const t=(u&&u.dateText)||"";return /غير معلن|لسه|غير متاح/.test(t)?"":fmtDate(t)}
+const srcLine=u=>u?(u.source+(dateTxt(u)?"، "+dateTxt(u):"")):"";
 const fmt=n=>n==null?"":Math.round(n).toLocaleString("en-US");
 let DATA=null, view="home", current=null, devFilter=null, q="";
 let ptab="projects", F={region:null,dev:null,type:null,beds:null,price:null}, showMap=false;
@@ -154,7 +158,7 @@ function projectsListHTML(){
   const us=allUnits().filter(unitPass);
   return `<div class="count">عدد النتائج: ${us.length}</div>`+(us.length?us.map(x=>`<div class="urow" data-open="${x.p.name}">
       <div><div class="u-t">${typeLabel(x.u.type)}${x.u.beds?" · "+x.u.beds+" غرف":""}</div>
-      <div class="u-s"><span class="a">${x.p.name}${x.ph.name!==x.p.name?" · "+x.ph.name:""}</span><span class="src">${x.u.source}${x.u.dateText?"، "+x.u.dateText:""}</span></div></div>
+      <div class="u-s"><span class="a">${x.p.name}${x.ph.name!==x.p.name?" · "+x.ph.name:""}</span><span class="src">${srcLine(x.u)}</span></div></div>
       <div class="u-p">${priceText(x.u)}</div></div>`).join(""):`<div class="empty">مفيش نتائج للفلاتر دي</div>`);
 }
 
@@ -218,7 +222,7 @@ function calcUpdate(box){
 }
 function srcOf(p){
   const u=p.phases.flatMap(ph=>ph.units).find(x=>x.source);
-  return u?(u.source+(u.dateText?"، "+u.dateText:"")):"";
+  return srcLine(u);
 }
 function waProj(name){
   return "https://wa.me/"+PHONE+"?text="+encodeURIComponent("أهلاً محسن، مهتم بمشروع "+name+" وعايز أعرف التفاصيل");
@@ -285,7 +289,7 @@ function projectView(p){
       <div class="ph-meta">${ph.delivery?"التسليم: "+arYears(ph.delivery):""}${payText(ph.payment)}</div>
       ${ph.units.map(u=>`<div class="u">
         <div><div class="u-t">${typeLabel(u.type)}${u.beds?" · "+u.beds+" غرف":""}</div>
-        <div class="u-s">${u.area?`<span class="a">المساحة: ${areaText(u.area)} م²</span>`:""}<span class="src">${u.source}${u.dateText?"، "+u.dateText:""}</span></div></div>
+        <div class="u-s">${u.area?`<span class="a">المساحة: ${areaText(u.area)} م²</span>`:""}<span class="src">${srcLine(u)}</span></div></div>
         <div class="u-p">${priceText(u)}</div>
       </div>`).join("")}
       ${calcHTML(ph,i)}
@@ -337,7 +341,7 @@ function render(){
       <input id="q" type="text" inputmode="search" autocomplete="off" placeholder="دور على مشروع أو مطور أو منطقة" value="${q.replace(/"/g,"&quot;")}" aria-label="بحث">
       <button class="clr${q?" on":""}" data-clear="1" aria-label="مسح البحث">×</button>
     </div>
-    <div class="devs">${devs.map(d=>`<button class="dev" data-dev="${d}" aria-pressed="${devFilter===d}"><span class="c${devFilter===d?" on":""}">${d.slice(0,2)}</span><span>${d}</span></button>`).join("")}</div>
+    <div class="devs">${devs.map(devCircle).join("")}</div>
     <div id="list">${listHTML()}</div>
     <div style="margin-top:4px"><button class="btn ghost" data-view="projects">كل المشروعات</button></div>`;
   } else if(view==="projects"){
@@ -357,7 +361,7 @@ function render(){
       <div class="offers-h"><h2>إطلاقات وعروض</h2><button class="lnk" data-offers-all="1">عرض الكل</button></div>
       <div class="offers">${recent.map(p=>`<button class="offer" data-open="${p.name}">
           <div class="o-n">${p.name}</div>
-          <div class="o-d">متاح حديثاً · ${(p.phases.flatMap(ph=>ph.units).find(u=>u.dateText)||{}).dateText||""}</div>
+          <div class="o-d">متاح حديثاً${(()=>{const u=p.phases.flatMap(ph=>ph.units).find(x=>dateTxt(x));return u?" · "+dateTxt(u):""})()}</div>
           <div class="o-p">${p.from?"من "+fmt(p.from)+" جنيه":""}</div></button>`).join("")}</div>
       <div class="tabs">
         <button class="tab${ptab==="projects"?" on":""}" data-tab="projects">المشروعات</button>
