@@ -435,8 +435,14 @@ function render(){
     </div>`;
   }
   document.querySelectorAll(".bar button").forEach(b=>b.classList.toggle("on",b.dataset.view===view));
+  fitDevs();
   window.scrollTo(0,0);
 }
+function fitDevs(){
+  const d=document.querySelector(".devs"); if(!d) return;
+  d.classList.toggle("center", d.scrollWidth<=d.clientWidth+1);
+}
+addEventListener("resize",fitDevs);
 document.addEventListener("input",e=>{
   if(e.target.id!=="pq") return;
   q=e.target.value;
