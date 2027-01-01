@@ -290,9 +290,10 @@ function placeBlock(p){
   if(map&&!plan) return `<div class="sec"><h3>الموقع</h3>${tile("الخريطة",map,"خريطة "+p.name)}</div>`;
   return `<div class="duo">${tile("الخريطة",map,"خريطة "+p.name)}${tile("المخطط العام من المطور",plan,"المخطط العام لـ "+p.name)}</div>`;
 }
+const DEV_MARKS={"Khaled Sabry Holding":"خ ص","Al Mirage Developments (مجموعة سليم)":"م ج"};
 function devCircle(d){
   const withLogo=DATA.projects.find(p=>p.developer===d&&p.logo);
-  const mono=d.split(" ").map(w=>w[0]).join("").slice(0,2);
+  const mono=DEV_MARKS[d]||d.replace(/[^\p{L}\s]/gu," ").trim().split(/\s+/).map(w=>w[0]).join("").slice(0,2);
   return `<button class="devc${F.dev===d?" on":""}" data-fdev="${d}" aria-pressed="${F.dev===d}"><span class="c">${withLogo?`<img src="${withLogo.logo}" alt="${d}">`:mono}</span><span class="nm">${d}</span></button>`;
 }
 const AREAMAPS={
