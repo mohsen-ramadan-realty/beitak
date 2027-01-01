@@ -308,7 +308,7 @@ function devList(){
 }
 function devCircle(d){
   const rec=(DATA.devs||[]).find(x=>x.name===d);
-  const withLogo=rec?{logo:rec.logo}:DATA.projects.find(p=>p.developer===d&&p.logo);
+  const withLogo=(rec&&rec.logo)?{logo:rec.logo}:DATA.projects.find(p=>p.developer===d&&p.logo);
   const mono=DEV_MARKS[d]||d.replace(/[^\p{L}\s]/gu," ").trim().split(/\s+/).map(w=>w[0]).join("").slice(0,2);
   return `<button class="devc${F.dev===d?" on":""}" data-fdev="${d}" aria-pressed="${F.dev===d}"><span class="c">${withLogo?`<img src="${withLogo.logo}" alt="${d}">`:mono}</span><span class="nm">${d}</span></button>`;
 }
