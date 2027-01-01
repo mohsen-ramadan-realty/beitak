@@ -204,7 +204,7 @@ function card(p,i){
         <button class="ico" data-share="${p.name}" aria-label="شارك المشروع"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6 15.4 6.4M8.6 13.4l6.8 4.2"/></svg></button>
       </div>
     </div>
-    <div class="p-meta"><span class="chip">${n===1?"مرحلة واحدة":n+" مرحلة"}</span>${types.map(t=>`<span class="chip t">${typeLabel(t)}</span>`).join("")}</div>
+    ${(n||types.length)?`<div class="p-meta">${n?`<span class="chip">${n===1?"مرحلة واحدة":n+" مرحلة"}</span>`:""}${types.map(t=>`<span class="chip t">${typeLabel(t)}</span>`).join("")}</div>`:""}
     ${paySummary(p)}
     ${p.from?`<div class="p-from">يبدأ من <b>${fmt(p.from)}</b> جنيه</div>`:""}
     ${cheap?`<div class="p-src">${srcLine(cheap)}</div>`:""}
@@ -371,7 +371,7 @@ function projectView(p){
       <div class="sec"><h3>نبذة عن المشروع</h3>
         <div class="note">
           <div>المطور: ${p.developer}</div>
-          <div>${n===1?"مرحلة واحدة":n+" مراحل"}${types.length?" · أنواع الوحدات: "+types.join(" · "):""}</div>
+          ${n?`<div>${n===1?"مرحلة واحدة":n+" مراحل"}${types.length?" · أنواع الوحدات: "+types.join(" · "):""}</div>`:""}
         </div>
       </div>
       ${featBlock(p)}
