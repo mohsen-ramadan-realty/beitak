@@ -143,8 +143,13 @@ function paySummary(p){
   const dp=Math.min(...plans.map(x=>x.dp)), yrs=Math.max(...plans.map(x=>x.years));
   return `<div class="p-pay">المقدم من ${dp}% · تقسيط حتى ${yrs} سنة</div>`;
 }
-const TYPE_FIX={"twinhouse":"Twin House","townhouse":"Town House","adminstrative":"Administrative","serviceapartment":"Service Apartment"};
-function typeLabel(t){const k=(t||"").replace(/[\s-]+/g,"").toLowerCase();return TYPE_FIX[k]||t}
+const TYPE_AR={apartment:"شقة",duplex:"دوبلكس",twinhouse:"توين هاوس",townhouse:"تاون هاوس",villa:"فيلا",chalet:"شاليه",serviceapartment:"شقة فندقية",administrative:"إداري",adminstrative:"إداري",retail:"تجاري",commercial:"تجاري",hotelunit:"وحدة فندقية",hotelroom:"غرفة فندقية",standalone:"فيلا مستقلة",standalonvilla:"فيلا مستقلة",loft:"لوفت",monolith:"مونوليث",shifter:"شيفتر",stork:"ستورك",spire:"سباير",twinhousevilla:"توين هاوس"};
+function typeLabel(t){
+  const raw=(t||"").trim(); if(!raw) return "";
+  if(/[\u0600-\u06FF]/.test(raw)) return raw;
+  const k=raw.replace(/[\s\-_]+/g,"").toLowerCase();
+  return TYPE_AR[k]||"";
+}
 function unitTypes(p){
   return [...new Set(p.phases.flatMap(ph=>ph.units.map(u=>typeLabel(u.type))))].filter(Boolean);
 }
