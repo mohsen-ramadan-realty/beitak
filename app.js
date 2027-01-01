@@ -9,7 +9,12 @@ function sbGet(path){return fetch(SB+"/rest/v1/"+path,{headers:SBH}).then(r=>{if
 function sbLead(row){return fetch(SB+"/rest/v1/leads",{method:"POST",headers:Object.assign({Prefer:"return=minimal"},SBH),body:JSON.stringify(row),keepalive:true})}
 function sbProjects(){
   const q="/projects?select=id,name,name_ar,price_from,about,features,services,photos,master_plan_url,lat,lng,sort_order,developer:developers(name,logo_url),area:areas(name),payment_plans(*),units(*)&is_published=eq.true&order=sort_order.asc";
-  return sbGet(q).then(rows=>mapSB(rows));
+  const dq="/developers?select=name,logo_url,sort_order&order=sort_order.asc";
+  return Promise.all([sbGet(q),sbGet(dq)]).then(([rows,devs])=>{
+    const data=mapSB(rows);
+    data.devs=(devs||[]).map(d=>({name:d.name,logo:d.logo_url||""}));
+    return data;
+  });
 }
 function mapSB(rows){
   return {projects:rows.map(r=>{
@@ -134,7 +139,7 @@ function listHTML(){
   const list=q?base.filter(p=>matches(p,q)):base;
   const shown=q?list:mix(list).slice(0,6);
   const head=q?"نتائج البحث":(devFilter||"مشروعات مختارة");
-  const body=shown.length?shown.map((p,i)=>card(p,i)).join(""):(q?'<div class="empty">مفيش نتائج للبحث ده</div>':"");
+  const body=shown.length?shown.map((p,i)=>card(p,i)).join(""):(q?'<div class="empty">مفيش نتائج للبحث ده</div>':(devFilter?'<div class="empty">مشروعات المطور ده لسه مش منزّلة. اسأل محسن على المتاح.</div>':""));
   return `<h2>${head}</h2>${body}`;
 }
 function paySummary(p){
@@ -295,8 +300,15 @@ function placeBlock(p){
   return `<div class="duo">${tile("الخريطة",map,"خريطة "+p.name)}${tile("المخطط العام من المطور",plan,"المخطط العام لـ "+p.name)}</div>`;
 }
 const DEV_MARKS={"Khaled Sabry Holding":"خ ص","Al Mirage Developments (مجموعة سليم)":"م ج","Al Ahly Sabbour Developments":"أص","La Vista Developments":"LV"};
+function devList(){
+  const fromTable=(DATA.devs||[]).map(x=>x.name);
+  const fromProjects=[...new Set(DATA.projects.map(p=>p.developer))];
+  const out=[];fromTable.concat(fromProjects).forEach(n=>{if(n&&!out.includes(n))out.push(n)});
+  return out;
+}
 function devCircle(d){
-  const withLogo=DATA.projects.find(p=>p.developer===d&&p.logo);
+  const rec=(DATA.devs||[]).find(x=>x.name===d);
+  const withLogo=rec?{logo:rec.logo}:DATA.projects.find(p=>p.developer===d&&p.logo);
   const mono=DEV_MARKS[d]||d.replace(/[^\p{L}\s]/gu," ").trim().split(/\s+/).map(w=>w[0]).join("").slice(0,2);
   return `<button class="devc${F.dev===d?" on":""}" data-fdev="${d}" aria-pressed="${F.dev===d}"><span class="c">${withLogo?`<img src="${withLogo.logo}" alt="${d}">`:mono}</span><span class="nm">${d}</span></button>`;
 }
@@ -407,7 +419,7 @@ function render(){
     const gx=document.getElementById("galx"), gc=document.getElementById("gcount");
     if(gx&&gc) gx.addEventListener("scroll",()=>{gc.textContent=(Math.round(gx.scrollLeft/gx.clientWidth)+1)+" / "+gx.children.length},{passive:true});window.scrollTo(0,0);return}
   if(view==="home"){
-    const devs=[...new Set(DATA.projects.map(p=>p.developer))];
+    const devs=devList();
     app.innerHTML=`<section class="hero">
       <h1>بيتك القادم<span class="g">تختاره وإنت فاهم</span></h1>
       <p>أسعار البداية بمصدرها، وتتأكد قبل الحجز</p>
@@ -421,7 +433,7 @@ function render(){
     <div id="list">${listHTML()}</div>
     <div style="margin-top:4px"><button class="btn ghost" data-view="projects">كل المشروعات</button></div>`;
   } else if(view==="projects"){
-    const devs=[...new Set(DATA.projects.map(p=>p.developer))];
+    const devs=devList();
     const types=[...new Set(DATA.projects.flatMap(p=>unitTypes(p)))].sort();
     const beds=[...new Set(DATA.projects.flatMap(p=>p.phases.flatMap(ph=>ph.units.map(u=>u.beds))).filter(Boolean))].sort((x,y)=>x-y);
     const regions=[...new Set(DATA.projects.map(p=>p.region).filter(Boolean))];
