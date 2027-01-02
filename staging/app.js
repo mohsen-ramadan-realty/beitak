@@ -243,7 +243,7 @@ function card(p,i){
     </div>
     ${(n||types.length)?`<div class="p-meta">${n?`<span class="chip">${n===1?"مرحلة واحدة":n+" مرحلة"}</span>`:""}${types.map(t=>`<span class="chip t">${typeLabel(t)}</span>`).join("")}</div>`:""}
     ${paySummary(p)}
-    ${p.from?`<div class="p-from">يبدأ من <b>${fmt(p.from)}</b> جنيه</div>`:`<div class="p-from na">السعر غير معلن</div>`}
+    ${(p.from||cheap)?`<div class="p-from">يبدأ من <b>${fmt(p.from||cheap.priceFrom)}</b> جنيه</div>`:`<div class="p-from na">السعر غير معلن</div>`}
     ${cheap?`<div class="p-src">${srcLine(cheap)} ${staleTag(cheap.dateText)}</div>`:`<div class="p-src">المصدر والتاريخ غير معلنين</div>`}
     <div class="chk">${CHK}</div>
     <div class="card-cta">
@@ -285,6 +285,7 @@ function calcUpdate(box){
     (last!==monthly?` · آخر قسط <b>${fmt(last)}</b> جنيه`:"")+
     `<div class="rule">التقريب لأقرب جنيه: المقدم = السعر × النسبة، والباقي = السعر − المقدم، والقسط = الباقي ÷ عدد الشهور، وآخر قسط يستلم الفرق. فالمقدم + الباقي = السعر، والأقساط كلها = الباقي بالجنيه.</div>`;
 }
+function minUnit(p){const a=p.phases.flatMap(ph=>ph.units).map(u=>u.priceFrom).filter(Boolean);return a.length?Math.min(...a):null}
 function srcOf(p){
   const u=p.phases.flatMap(ph=>ph.units).find(x=>x.source);
   return srcLine(u);
@@ -413,7 +414,7 @@ function projectView(p){
       ${p.nameAr?`<div class="p-ar">${p.nameAr}</div>`:""}
       <div class="p-reg">${p.region||""}</div>
       <div class="p-dev">${p.logo?`<img class="dl" src="${p.logo}" alt="${p.developer}">`:""}${p.developer}</div>
-      ${p.from?`<div class="p-from">يبدأ من <b>${fmt(p.from)}</b> جنيه</div>`:`<div class="p-from na">السعر غير معلن</div>`}
+      ${(p.from||cheap)?`<div class="p-from">يبدأ من <b>${fmt(p.from||cheap.priceFrom)}</b> جنيه</div>`:`<div class="p-from na">السعر غير معلن</div>`}
       ${src?`<div class="p-src">${src} ${staleTag((p.phases.flatMap(ph=>ph.units).find(x=>x.source)||{}).dateText)}</div>`:`<div class="p-src">المصدر والتاريخ غير معلنين</div>`}
       ${galleryHTML(p)}
       ${p.about?`<div class="sec"><h3>عن المشروع</h3><div class="about">${p.about.split("\n").map(t=>`<p>${t}</p>`).join("")}</div></div>`:""}

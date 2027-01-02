@@ -1,42 +1,15 @@
-/* PREVIEW_ONE33: local build only, shows the staged ONE33 record. Do not push. */
 const PHONE="201112599998";
 const WA="https://wa.me/"+PHONE;
 const LOCAL="01112599998";
 const CHK="الأسعار والمتاح بيتأكدوا قبل الحجز";
-const PHOTO_META={
- "AV Rivers":{broker:1},"Bloomfields":{broker:1},"D-Bay":{broker:1},"Fouka Bay":{broker:1},"Scenes":{broker:1},
- "SARAI":{broker:1},"TAJ CITY":{broker:1},"TALALA":{broker:1},"THE BUTTERFLY":{broker:1},
- "Keeva":{src:"الموقع الرسمي للمطور",date:"31 ديسمبر 2026"},"Summer":{src:"الموقع الرسمي للمطور",date:"31 ديسمبر 2026"},
- "The Mornings":{src:"الموقع الرسمي للمطور",date:"31 ديسمبر 2026"},"The Ridge":{src:"الموقع الرسمي للمطور",date:"31 ديسمبر 2026"},
- "YOUD":{src:"الموقع الرسمي للمطور",date:"31 ديسمبر 2026"},"Alaire":{src:"الموقع الرسمي للمطور",date:"31 ديسمبر 2026"},
- "At East":{src:"الموقع الرسمي للمطور",date:"31 ديسمبر 2026"},"El Patio Jade":{src:"الموقع الرسمي للمطور",date:"31 ديسمبر 2026"},
- "El Patio Riva":{src:"الموقع الرسمي للمطور",date:"31 ديسمبر 2026"},"El Patio Oro":{src:"الموقع الرسمي للمطور",date:"31 ديسمبر 2026"},
- "El Patio Hills":{src:"الموقع الرسمي للمطور",date:"31 ديسمبر 2026"},"El Patio Town":{src:"الموقع الرسمي للمطور",date:"31 ديسمبر 2026"},
- "La Vista City":{src:"الموقع الرسمي للمطور",date:"31 ديسمبر 2026"},"Hilton Tower":{src:"الموقع الرسمي للمطور",date:"31 ديسمبر 2026"},
- "Ronza Tower":{src:"الموقع الرسمي للمطور",date:"31 ديسمبر 2026"},"Carnelia":{src:"الموقع الرسمي للمطور",date:"31 ديسمبر 2026"},
- "ONE33":{src:"الموقع الرسمي للمطور",date:"2 يناير 2027"}};
-const ARM={"يناير":0,"فبراير":1,"مارس":2,"أبريل":3,"مايو":4,"يونيو":5,"يوليو":6,"أغسطس":7,"سبتمبر":8,"أكتوبر":9,"نوفمبر":10,"ديسمبر":11};
-function parseArDate(t){
-  if(!t) return null;
-  const s=String(t);
-  let m=s.match(/(\d{1,2})-(\d{1,2})-(\d{4})/);
-  if(m) return new Date(+m[3],+m[2]-1,+m[1]);
-  m=s.match(/(\d{1,2})\s+([\u0600-\u06FF]+)\s+(\d{4})/);
-  if(m&&ARM[m[2]]!=null) return new Date(+m[3],ARM[m[2]],+m[1]);
-  return null;
-}
-function daysOld(t){const d=parseArDate(t);if(!d) return null;return Math.floor((Date.now()-d.getTime())/86400000);}
-function staleTag(t){const n=daysOld(t);return (n!=null&&n>30)?`<span class="stale">عدّى على السعر أكتر من 30 يوم</span>`:"";}
-
 const SB="https://zjkxrbrzvyolsfyvfzhr.supabase.co";
 const SB_KEY="sb_publishable_gzvpl00k7iu0h9NM5idZog_s9Zgyn3A";
 const SBH={apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"};
 function sbGet(path){return fetch(SB+"/rest/v1/"+path,{headers:SBH}).then(r=>{if(!r.ok)throw new Error("sb "+r.status);return r.json()})}
 function sbLead(row){return fetch(SB+"/rest/v1/leads",{method:"POST",headers:Object.assign({Prefer:"return=minimal"},SBH),body:JSON.stringify(row),keepalive:true})}
 function sbProjects(){
-  const q="/projects?select=id,name,name_ar,price_from,about,features,services,photos,master_plan_url,lat,lng,sort_order,developer:developers(name,logo_url),area:areas(name),payment_plans(*),units(*)&or=(is_published.eq.true,id.eq.515)&order=sort_order.asc";
+  const q="/projects?select=id,name,name_ar,price_from,about,features,services,photos,master_plan_url,lat,lng,sort_order,developer:developers(name,logo_url),area:areas(name),payment_plans(*),units(*)&is_published=eq.true&order=sort_order.asc";
   const dq="/developers?select=name,logo_url,sort_order&order=sort_order.asc";
-  if(true){return fetch('preview.json').then(r=>r.json()).then(j=>{const data=mapSB(j.rows);data.devs=(j.devs||[]).map(d=>({name:d.name,logo:d.logo_url||""}));return data})}
   return Promise.all([sbGet(q),sbGet(dq)]).then(([rows,devs])=>{
     const data=mapSB(rows);
     data.devs=(devs||[]).map(d=>({name:d.name,logo:d.logo_url||""}));
@@ -54,7 +27,7 @@ function mapSB(rows){
         units:units.filter(u=>u.phase_name===n).map(u=>({type:u.type,beds:u.beds==null?"":u.beds,area:u.area||"",priceFrom:u.price_from==null?null:Number(u.price_from),priceTo:u.price_to==null?null:Number(u.price_to),priceKind:u.price_kind||"",source:u.source||"",dateText:u.date_text||""}))};
     });
     return {id:r.id,name:r.name,nameAr:r.name_ar||undefined,developer:(r.developer&&r.developer.name)||"",logo:(r.developer&&r.developer.logo_url)||undefined,
-      region:(r.area&&r.area.name)||"",photoMeta:PHOTO_META[r.name]||{},from:r.price_from==null?null:Number(r.price_from),lat:r.lat,lng:r.lng,photos:(PHOTO_META[r.name]&&PHOTO_META[r.name].broker)?[]:(r.photos||[]),features:r.features||[],services:r.services||[],
+      region:(r.area&&r.area.name)||"",from:r.price_from==null?null:Number(r.price_from),lat:r.lat,lng:r.lng,photos:r.photos||[],features:r.features||[],services:r.services||[],
       about:r.about||"",masterPlan:r.master_plan_url||undefined,phases};
   })};
 }
@@ -243,8 +216,8 @@ function card(p,i){
     </div>
     ${(n||types.length)?`<div class="p-meta">${n?`<span class="chip">${n===1?"مرحلة واحدة":n+" مرحلة"}</span>`:""}${types.map(t=>`<span class="chip t">${typeLabel(t)}</span>`).join("")}</div>`:""}
     ${paySummary(p)}
-    ${p.from?`<div class="p-from">يبدأ من <b>${fmt(p.from)}</b> جنيه</div>`:`<div class="p-from na">السعر غير معلن</div>`}
-    ${cheap?`<div class="p-src">${srcLine(cheap)} ${staleTag(cheap.dateText)}</div>`:`<div class="p-src">المصدر والتاريخ غير معلنين</div>`}
+    ${p.from?`<div class="p-from">يبدأ من <b>${fmt(p.from)}</b> جنيه</div>`:""}
+    ${cheap?`<div class="p-src">${srcLine(cheap)}</div>`:""}
     <div class="chk">${CHK}</div>
     <div class="card-cta">
       <a class="mini" href="tel:+${PHONE}" data-stop="1">اتصال</a>
@@ -301,10 +274,8 @@ function galleryHTML(p){
     <button class="ico" data-share="${p.name}" aria-label="شارك المشروع">${SHAREIC}</button></div>`;
   if(!photos.length) return `<div class="gwrap noimg">${acts}</div>`;
   const slides=photos.map((src,i)=>`<div class="gx"><img src="${src}" alt="${p.name}" loading="${i?"lazy":"eager"}"></div>`).join("");
-  const meta=p.photoMeta||{};
-  const credit=meta.src?`<div class="imgsrc">الصور: ${meta.src}${meta.date?" · "+meta.date:""}</div>`:"";
   return `<div class="gwrap">${acts}<div class="galx" id="galx">${slides}</div>
-    ${photos.length>1?`<div class="gcount" id="gcount" style="direction:ltr">1 / ${photos.length}</div>`:""}</div>${credit}`;
+    ${photos.length>1?`<div class="gcount" id="gcount" style="direction:ltr">1 / ${photos.length}</div>`:""}</div>`;
 }
 function featBlock(p){
   const f=(p.features||[]), s=(p.services||[]);
@@ -413,8 +384,8 @@ function projectView(p){
       ${p.nameAr?`<div class="p-ar">${p.nameAr}</div>`:""}
       <div class="p-reg">${p.region||""}</div>
       <div class="p-dev">${p.logo?`<img class="dl" src="${p.logo}" alt="${p.developer}">`:""}${p.developer}</div>
-      ${p.from?`<div class="p-from">يبدأ من <b>${fmt(p.from)}</b> جنيه</div>`:`<div class="p-from na">السعر غير معلن</div>`}
-      ${src?`<div class="p-src">${src} ${staleTag((p.phases.flatMap(ph=>ph.units).find(x=>x.source)||{}).dateText)}</div>`:`<div class="p-src">المصدر والتاريخ غير معلنين</div>`}
+      ${p.from?`<div class="p-from">يبدأ من <b>${fmt(p.from)}</b> جنيه</div>`:""}
+      ${src?`<div class="p-src">${src}</div>`:""}
       ${galleryHTML(p)}
       ${p.about?`<div class="sec"><h3>عن المشروع</h3><div class="about">${p.about.split("\n").map(t=>`<p>${t}</p>`).join("")}</div></div>`:""}
       <div class="sec"><h3>نبذة عن المشروع</h3>
