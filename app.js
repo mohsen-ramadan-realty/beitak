@@ -306,12 +306,15 @@ function devList(){
   const out=[];fromTable.concat(fromProjects).forEach(n=>{if(n&&!out.includes(n))out.push(n)});
   return out;
 }
+function markWide(){document.querySelectorAll('.devc .c img').forEach(im=>{try{if(im.naturalWidth/Math.max(1,im.naturalHeight)>=1.3)im.parentNode.classList.add('wide')}catch(e){}})}
+document.addEventListener('load',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.parentNode&&t.parentNode.classList&&t.parentNode.classList.contains('c'))markWide()},true);
 function devCircle(d){
   const rec=(DATA.devs||[]).find(x=>x.name===d);
   const withLogo=(rec&&rec.logo)?{logo:rec.logo}:DATA.projects.find(p=>p.developer===d&&p.logo);
   const mono=DEV_MARKS[d]||d.replace(/[^\p{L}\s]/gu," ").trim().split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase();
   return `<button class="devc${F.dev===d?" on":""}" data-fdev="${d}" aria-pressed="${F.dev===d}"><span class="c">${withLogo?`<img src="${withLogo.logo}" alt="${d}">`:mono}</span><span class="nm">${d}</span></button>`;
 }
+setTimeout(markWide,600);setTimeout(markWide,1500);
 const AREAMAPS={
   cairo:{label:"القاهرة الكبرى",img:"img/areamap-cairo.jpg",w:800,h:411,west:30.9,east:31.8,north:30.3,south:29.9},
   coast:{label:"الساحل الشمالي",img:"img/areamap-coast.jpg",w:800,h:240,west:27.82,east:28.52,north:31.17,south:30.99}
