@@ -216,3 +216,4 @@ body.still *{animation:none!important;transition:none!important;opacity:1!import
 .card{position:relative}
 .card .acts{position:absolute;top:8px;right:8px;left:auto;z-index:4}
 .card-cta{margin-left:58px}
+.card .acts .ico{background:rgba(11,18,36,.55);border:1px solid rgba(255,255,255,.18)}
