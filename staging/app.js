@@ -1,3 +1,6 @@
+function monoOf(n){var w=String(n||"").replace(/[^A-Za-z\u0600-\u06FF ]/g," ").trim().split(/\s+/).filter(Boolean);return (((w[0]||"")[0]||"")+((w[1]||"")[0]||"")).toUpperCase()}
+function phInner(p){var mark=p.logo?'<img class="ph-logo" src="'+p.logo+'" alt="'+(p.developer||"")+'">':'<span class="ph-mono">'+monoOf(p.developer)+'</span>';return '<div class="ph-in">'+mark+'<div class="ph-nm">'+p.name+'</div><div class="ph-dv">'+(p.developer||"")+'</div></div>'}
+function phScene(p){return '<div class="scene ph-scene">'+phInner(p)+'</div>'}
 /* PREVIEW_ONE33: local build only, shows the staged ONE33 record. Do not push. */
 const PHONE="201112599998";
 const WA="https://wa.me/"+PHONE;
