@@ -135,7 +135,8 @@ h2{font-size:15px;margin:20px 0 10px}
 .pbar a{display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:13px;font-weight:700;border-radius:13px;padding:12px;background:#16213a;color:#F7F4EE;border:1px solid rgba(255,255,255,.12)}
 .pbar a.g{background:#D8B46A;color:#0b1224;border-color:#D8B46A}
 body.proj .wa{display:none}
-body.proj{padding-bottom:160px}
+body.proj{padding-bottom:0}
+body.proj main{padding-bottom:129px}
 
 body.still *{animation:none!important;transition:none!important;opacity:1!important}
 
@@ -184,3 +185,6 @@ body.still *{animation:none!important;transition:none!important;opacity:1!import
 .p-from b{color:#D8B46A;font-size:16px}
 .pbar.three{grid-template-columns:1fr 1fr 1fr}
 .pbar .i{display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;border-radius:13px;padding:12px;background:#16213a;color:#F7F4EE;border:1px solid rgba(255,255,255,.12);font-family:inherit}
+.imgsrc{font-size:10.5px;color:#8f9cb3;margin:6px 2px 0;text-align:left;direction:rtl}
+.p-from.na{color:#8f9cb3;font-weight:600}
+.stale{display:inline-block;margin-inline-start:6px;font-size:10px;color:#0b1224;background:#D8B46A;border-radius:999px;padding:2px 7px;font-weight:700}
