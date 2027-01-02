@@ -414,7 +414,7 @@ function projectView(p){
       ${p.nameAr?`<div class="p-ar">${p.nameAr}</div>`:""}
       <div class="p-reg">${p.region||""}</div>
       <div class="p-dev">${p.logo?`<img class="dl" src="${p.logo}" alt="${p.developer}">`:""}${p.developer}</div>
-      ${(p.from||cheap)?`<div class="p-from">يبدأ من <b>${fmt(p.from||cheap.priceFrom)}</b> جنيه</div>`:`<div class="p-from na">السعر غير معلن</div>`}
+      ${(p.from||minUnit(p))?`<div class="p-from">يبدأ من <b>${fmt(p.from||minUnit(p))}</b> جنيه</div>`:`<div class="p-from na">السعر غير معلن</div>`}
       ${src?`<div class="p-src">${src} ${staleTag((p.phases.flatMap(ph=>ph.units).find(x=>x.source)||{}).dateText)}</div>`:`<div class="p-src">المصدر والتاريخ غير معلنين</div>`}
       ${galleryHTML(p)}
       ${p.about?`<div class="sec"><h3>عن المشروع</h3><div class="about">${p.about.split("\n").map(t=>`<p>${t}</p>`).join("")}</div></div>`:""}
