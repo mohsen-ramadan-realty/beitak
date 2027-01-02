@@ -211,3 +211,8 @@ body.still *{animation:none!important;transition:none!important;opacity:1!import
  background:radial-gradient(120% 90% at 50% 0%,#16213a 0%,#0e1730 60%,#0b1224 100%);border:1px solid rgba(216,180,106,.20)}
 .gwrap.noimg .ph-in{gap:7px}
 .gwrap.noimg .ph-nm{font-size:15px}
+
+/* keep the floating WhatsApp circle off every tappable control */
+.card{position:relative}
+.card .acts{position:absolute;top:8px;right:8px;left:auto;z-index:4}
+.card-cta{margin-left:58px}
