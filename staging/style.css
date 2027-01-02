@@ -188,3 +188,12 @@ body.still *{animation:none!important;transition:none!important;opacity:1!import
 .imgsrc{font-size:10.5px;color:#8f9cb3;margin:6px 2px 0;text-align:left;direction:rtl}
 .p-from.na{color:#8f9cb3;font-weight:600}
 .stale{display:inline-block;margin-inline-start:6px;font-size:10px;color:#0b1224;background:#D8B46A;border-radius:999px;padding:2px 7px;font-weight:700}
+
+/* overflow hardening: keep every row inside the 390px card */
+.u{flex-wrap:wrap}
+.u>*{min-width:0}
+.u-p{max-width:100%;overflow-wrap:anywhere}
+.u-s{min-width:0;overflow-wrap:anywhere}
+.phase,.card,main{min-width:0}
+.pbar.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pbar a,.pbar .i{min-width:0;padding-inline:6px}
