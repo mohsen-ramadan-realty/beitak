@@ -229,7 +229,7 @@ function card(p,i){
   const us=p.phases.flatMap(ph=>ph.units).filter(u=>u.priceFrom);
   const cheap=us.length?us.reduce((x,y)=>x.priceFrom<=y.priceFrom?x:y):null;
   return `<div class="card has-scene" style="--i:${i}" data-open="${p.name}">
-    ${(p.photos&&p.photos.length)?`<div class="scene"><img class="ph" src="${p.photos[0]}" alt="${p.name}" loading="lazy"></div>`:""}
+    ${(p.photos&&p.photos.length)?`<div class="scene"><img class="ph" src="${p.photos[0]}" alt="${p.name}" loading="lazy"></div>`:phScene(p)}
     <div class="c-top">
       <div>
         <div class="p-name">${p.name}</div>
@@ -300,7 +300,7 @@ function galleryHTML(p){
   const acts=`<div class="g-acts">
     <button class="ico${favs.has(p.name)?" on":""}" data-fav="${p.name}" aria-label="أضف للمفضلة" aria-pressed="${favs.has(p.name)}">${HEART}</button>
     <button class="ico" data-share="${p.name}" aria-label="شارك المشروع">${SHAREIC}</button></div>`;
-  if(!photos.length) return `<div class="gwrap noimg">${acts}</div>`;
+  if(!photos.length) return `<div class="gwrap noimg">${acts}${phInner(p)}</div>`;
   const slides=photos.map((src,i)=>`<div class="gx"><img src="${src}" alt="${p.name}" loading="${i?"lazy":"eager"}"></div>`).join("");
   const meta=p.photoMeta||{};
   const credit=meta.src?`<div class="imgsrc">الصور: ${meta.src}${meta.date?" · "+meta.date:""}</div>`:"";
